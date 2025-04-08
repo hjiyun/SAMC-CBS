@@ -1,0 +1,17 @@
+float *vector(void);
+float **matrix(void);
+float **convert_matrix(void);
+double *dvector(void);
+double **dmatrix(void);
+int *ivector(void);
+int **imatrix(void);
+float **submatrix(void);
+void free_vector(void);
+void free_dvector(void);
+void free_ivector(void);
+void free_matrix(void);
+void free_dmatrix(void);
+void free_imatrix(void);
+void free_submatrix(void);
+void free_convert_matrix(void);
+void nrerror(void);
