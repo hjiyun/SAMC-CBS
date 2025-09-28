@@ -1,0 +1,7 @@
+=== SAM Variable Selection Final Results ===
+
+No variables were selected in Stage 1.
+This may indicate:
+1. Very stringent FDR threshold (0.2)
+2. SAMC-FDR connection issues
+3. Data preprocessing problems
