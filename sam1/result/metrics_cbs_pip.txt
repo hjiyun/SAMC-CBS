@@ -1,0 +1,12 @@
+# Choice          : PIP
+# Selected count  : 2
+# True count      : 10
+# TP=2, FP=0, FN=8
+FSR       = 0.000000
+NSR       = 0.800000
+Precision = 1.000000
+Recall    = 0.200000
+F1        = 0.333333
+
+# Selected indices:
+50,750

@@ -1,0 +1,2 @@
+Method,|xi|,|xi_and_t|,fsr_percent,nsr_percent,MSE
+SAM+CBS (best turn=6742),6,6,0.0,40.0,2.8358
