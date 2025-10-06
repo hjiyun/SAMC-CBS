@@ -1,0 +1,6 @@
+=== HybridCBS Result: S1_rep02 ===
+총 샘플 수: 80
+수용률(acceptance rate): 0.146
+
+MAP 모델 선택 변수 (6개):
+150, 305, 350, 450, 628, 750
