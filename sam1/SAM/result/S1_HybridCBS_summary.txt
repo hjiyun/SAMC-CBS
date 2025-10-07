@@ -1,0 +1,12 @@
+=== HybridCBS Summary for S1 (10 runs) ===
+
+[rep00] accept_rate=0.131, n_selected=5, selected_vars=[50, 350, 426, 650, 750]
+[rep01] accept_rate=0.095, n_selected=4, selected_vars=[50, 250, 349, 350]
+[rep02] accept_rate=0.146, n_selected=6, selected_vars=[150, 305, 350, 450, 628, 750]
+[rep03] accept_rate=0.177, n_selected=5, selected_vars=[125, 350, 450, 550, 750]
+[rep04] accept_rate=0.029, n_selected=3, selected_vars=[650, 750, 950]
+[rep05] accept_rate=0.222, n_selected=7, selected_vars=[50, 150, 350, 402, 550, 650, 950]
+[rep06] accept_rate=0.122, n_selected=5, selected_vars=[150, 248, 650, 850, 950]
+[rep07] accept_rate=0.167, n_selected=5, selected_vars=[50, 163, 250, 550, 750]
+[rep08] accept_rate=0.154, n_selected=5, selected_vars=[150, 236, 250, 550, 731]
+[rep09] accept_rate=0.113, n_selected=4, selected_vars=[50, 250, 401, 450]
