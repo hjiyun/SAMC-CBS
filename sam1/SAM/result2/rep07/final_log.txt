@@ -1,0 +1,518 @@
+Loading data files...
+Data loaded: 100 samples x 1000 features
+Running with 10 partitions, approx. 100 vars per partition
+
+##### TURN 1/10 #####
+[Strategy] Initializing: Visiting all 10 partitions.
+
+=== Processing Partition 1/10 (turn=1) ===
+   -> a1 init (Random (Turn 1)): selected=23, S_cv=-20.551304
+     - a2 try 01 (SSVS): S_post=-375.846745, S_pip=13.815510, S_fdr=-inf, S_cv=-12.578991  >> 갱신
+   -> Partition 1 Result: 1 vars selected (SSVS)
+
+=== Processing Partition 2/10 (turn=1) ===
+   -> a1 init (Random (Turn 1)): selected=33, S_cv=-111.335017
+     - a2 try 01 (SSVS): S_post=-382.070870, S_pip=13.815510, S_fdr=-inf, S_cv=-15.868452  >> 갱신
+   -> Partition 2 Result: 1 vars selected (SSVS)
+
+=== Processing Partition 3/10 (turn=1) ===
+   -> a1 init (Random (Turn 1)): selected=78, S_cv=-86.479634
+     - a2 try 01 (SAM): S_post=-378.580607, S_pip=-20.058274, S_fdr=0.232842, S_cv=-13.284780  >> 갱신
+   -> Partition 3 Result: 2 vars selected (SAM)
+
+=== Processing Partition 4/10 (turn=1) ===
+   -> a1 init (Random (Turn 1)): selected=89, S_cv=-49.960879
+     - a2 try 01 (SAM): S_post=-379.750719, S_pip=-21.766048, S_fdr=0.196686, S_cv=-13.948650  >> 갱신
+   -> Partition 4 Result: 2 vars selected (SAM)
+
+=== Processing Partition 5/10 (turn=1) ===
+   -> a1 init (Random (Turn 1)): selected=10, S_cv=-57.836967
+     - a2 try 01 (CBS): S_post=-385.077673, S_pip=13.815510, S_fdr=-inf, S_cv=-18.254839  >> 갱신
+   -> Partition 5 Result: 1 vars selected (CBS)
+
+=== Processing Partition 6/10 (turn=1) ===
+   -> a1 init (Random (Turn 1)): selected=87, S_cv=-40.635248
+     - a2 try 01 (CBS): S_post=-654.675949, S_pip=1091.334738, S_fdr=-inf, S_cv=-30.360730  >> 갱신
+   -> Partition 6 Result: 100 vars selected (CBS)
+
+=== Processing Partition 7/10 (turn=1) ===
+   -> a1 init (Random (Turn 1)): selected=51, S_cv=-159.424507
+     - a2 try 01 (SAM): S_post=-383.042087, S_pip=-13.815510, S_fdr=0.013574, S_cv=-15.391382  >> 갱신
+   -> Partition 7 Result: 1 vars selected (SAM)
+
+=== Processing Partition 8/10 (turn=1) ===
+   -> a1 init (Random (Turn 1)): selected=58, S_cv=-123.564695
+     - a2 try 01 (CBS): S_post=-371.516376, S_pip=13.815510, S_fdr=-inf, S_cv=-7.638963  >> 갱신
+   -> Partition 8 Result: 1 vars selected (CBS)
+
+=== Processing Partition 9/10 (turn=1) ===
+   -> a1 init (Random (Turn 1)): selected=14, S_cv=-50.335826
+     - a2 try 01 (SAM): S_post=-378.428273, S_pip=-21.669361, S_fdr=0.144853, S_cv=-11.466829  >> 갱신
+   -> Partition 9 Result: 2 vars selected (SAM)
+
+=== Processing Partition 10/10 (turn=1) ===
+   -> a1 init (Random (Turn 1)): selected=85, S_cv=-46.343676
+     - a2 try 01 (SSVS): S_post=-382.089224, S_pip=13.815510, S_fdr=-inf, S_cv=-15.308256  >> 갱신
+   -> Partition 10 Result: 1 vars selected (SSVS)
+
+--- Updating Master Selection List based on Stage 1 results ---
+   - Adding 1 new variables from partition 1.
+   - Adding 1 new variables from partition 2.
+   - Adding 2 new variables from partition 3.
+   - Adding 2 new variables from partition 4.
+   - Adding 1 new variables from partition 5.
+   - Adding 100 new variables from partition 6.
+   - Adding 1 new variables from partition 7.
+   - Adding 1 new variables from partition 8.
+   - Adding 2 new variables from partition 9.
+   - Adding 1 new variables from partition 10.
+
+--- Current State of Master Selection List (Candidates for Stage 2) ---
+  Partition 1: 1 vars -> [50]
+  Partition 2: 1 vars -> [150]
+  Partition 3: 2 vars -> [250, 291]
+  Partition 4: 2 vars -> [350, 377]
+  Partition 5: 1 vars -> [450]
+  Partition 6: 100 vars -> [500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530, 531, 532, 533, 534, 535, 536, 537, 538, 539, 540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568, 569, 570, 571, 572, 573, 574, 575, 576, 577, 578, 579, 580, 581, 582, 583, 584, 585, 586, 587, 588, 589, 590, 591, 592, 593, 594, 595, 596, 597, 598, 599]
+  Partition 7: 1 vars -> [650]
+  Partition 8: 1 vars -> [750]
+  Partition 9: 2 vars -> [813, 850]
+  Partition 10: 1 vars -> [950]
+
+--- Stage 1 Complete (turn=1): 112 unique variables in master list ---
+--- Stage 2 Complete (turn=1): 최종 선택 6개 ---
+50, 350, 535, 538, 597, 813
+
+##### TURN 2/10 #####
+[Strategy] Visiting 2 random partitions: [5 3]
+
+=== Processing Partition 5/10 (turn=2) ===
+   -> a1 init (WarmStart(overlap)): selected=1, S_cv=-14.986176
+     - a2 try 01 (CBS): S_post=-385.077673, S_pip=13.815510, S_fdr=-inf, S_cv=-10.809797  >> 갱신
+   -> Partition 5 Result: 1 vars selected (CBS)
+
+=== Processing Partition 3/10 (turn=2) ===
+   -> a1 init (WarmStart(overlap)): selected=2, S_cv=-11.323754
+     - a2 try 01 (SSVS): S_post=-382.479106, S_pip=13.687334, S_fdr=-inf, S_cv=-4.496958  >> 갱신
+   -> Partition 3 Result: 2 vars selected (SSVS)
+
+--- Updating Master Selection List based on Stage 1 results ---
+   - Removing 1 old variables from partition 5.
+   - Adding 1 new variables from partition 5.
+   - Removing 2 old variables from partition 3.
+   - Adding 2 new variables from partition 3.
+
+--- Current State of Master Selection List (Candidates for Stage 2) ---
+  Partition 1: 1 vars -> [50]
+  Partition 2: 1 vars -> [150]
+  Partition 3: 2 vars -> [250, 291]
+  Partition 4: 2 vars -> [350, 377]
+  Partition 5: 1 vars -> [450]
+  Partition 6: 100 vars -> [500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530, 531, 532, 533, 534, 535, 536, 537, 538, 539, 540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568, 569, 570, 571, 572, 573, 574, 575, 576, 577, 578, 579, 580, 581, 582, 583, 584, 585, 586, 587, 588, 589, 590, 591, 592, 593, 594, 595, 596, 597, 598, 599]
+  Partition 7: 1 vars -> [650]
+  Partition 8: 1 vars -> [750]
+  Partition 9: 2 vars -> [813, 850]
+  Partition 10: 1 vars -> [950]
+
+--- Stage 1 Complete (turn=2): 112 unique variables in master list ---
+--- Stage 2 Complete (turn=2): 최종 선택 9개 ---
+50, 350, 450, 535, 538, 539, 597, 750, 813
+
+##### TURN 3/10 #####
+[Strategy] Visiting all 10 partitions in order.
+
+=== Processing Partition 1/10 (turn=3) ===
+   -> a1 init (WarmStart(overlap)): selected=1, S_cv=-11.633683
+     - a2 try 01 (CBS): S_post=-381.573217, S_pip=13.815510, S_fdr=-inf, S_cv=-16.371995  >> 갱신
+   -> Partition 1 Result: 1 vars selected (CBS)
+
+=== Processing Partition 2/10 (turn=3) ===
+   -> a1 init (WarmStart(overlap)): selected=1, S_cv=-16.448525
+     - a2 try 01 (SAM): S_post=-385.716937, S_pip=-18.000968, S_fdr=0.227505, S_cv=-11.350739  >> 갱신
+   -> Partition 2 Result: 2 vars selected (SAM)
+
+=== Processing Partition 3/10 (turn=3) ===
+   -> a1 init (WarmStart(overlap)): selected=2, S_cv=-12.585006
+     - a2 try 01 (SAM): S_post=-378.580607, S_pip=-23.773799, S_fdr=0.108017, S_cv=-10.060489  >> 갱신
+   -> Partition 3 Result: 2 vars selected (SAM)
+
+=== Processing Partition 4/10 (turn=3) ===
+   -> a1 init (WarmStart(overlap)): selected=2, S_cv=-11.347720
+     - a2 try 01 (SSVS): S_post=-381.620358, S_pip=13.815510, S_fdr=-inf, S_cv=-10.499094  >> 갱신
+   -> Partition 4 Result: 1 vars selected (SSVS)
+
+=== Processing Partition 5/10 (turn=3) ===
+   -> a1 init (WarmStart(overlap)): selected=1, S_cv=-12.574330
+     - a2 try 01 (CBS): S_post=-385.077673, S_pip=13.815510, S_fdr=-inf, S_cv=-13.499443  >> 갱신
+   -> Partition 5 Result: 1 vars selected (CBS)
+
+=== Processing Partition 6/10 (turn=3) ===
+   -> a1 init (WarmStart(overlap)): selected=100, S_cv=-59.828274
+     - a2 try 01 (CBS): S_post=-654.675949, S_pip=1139.775286, S_fdr=-inf, S_cv=-27.355974  >> 갱신
+   -> Partition 6 Result: 100 vars selected (CBS)
+
+=== Processing Partition 7/10 (turn=3) ===
+   -> a1 init (WarmStart(overlap)): selected=1, S_cv=-11.182155
+     - a2 try 01 (SSVS): S_post=-384.209544, S_pip=13.815510, S_fdr=-inf, S_cv=-9.102936  >> 갱신
+   -> Partition 7 Result: 1 vars selected (SSVS)
+
+=== Processing Partition 8/10 (turn=3) ===
+   -> a1 init (WarmStart(overlap)): selected=1, S_cv=-10.305706
+     - a2 try 01 (CBS): S_post=-371.516376, S_pip=13.815510, S_fdr=-inf, S_cv=-8.733917  >> 갱신
+   -> Partition 8 Result: 1 vars selected (CBS)
+
+=== Processing Partition 9/10 (turn=3) ===
+   -> a1 init (WarmStart(overlap)): selected=2, S_cv=-12.982443
+     - a2 try 01 (SAM): S_post=-378.428273, S_pip=-19.372798, S_fdr=0.301038, S_cv=-11.201476  >> 갱신
+   -> Partition 9 Result: 2 vars selected (SAM)
+
+=== Processing Partition 10/10 (turn=3) ===
+   -> a1 init (WarmStart(overlap)): selected=1, S_cv=-13.395928
+     - a2 try 01 (SSVS): S_post=-382.089224, S_pip=13.815510, S_fdr=-inf, S_cv=-18.098623  >> 갱신
+   -> Partition 10 Result: 1 vars selected (SSVS)
+
+--- Updating Master Selection List based on Stage 1 results ---
+   - Removing 1 old variables from partition 1.
+   - Adding 1 new variables from partition 1.
+   - Removing 1 old variables from partition 2.
+   - Adding 2 new variables from partition 2.
+   - Removing 2 old variables from partition 3.
+   - Adding 2 new variables from partition 3.
+   - Removing 2 old variables from partition 4.
+   - Adding 1 new variables from partition 4.
+   - Removing 1 old variables from partition 5.
+   - Adding 1 new variables from partition 5.
+   - Removing 100 old variables from partition 6.
+   - Adding 100 new variables from partition 6.
+   - Removing 1 old variables from partition 7.
+   - Adding 1 new variables from partition 7.
+   - Removing 1 old variables from partition 8.
+   - Adding 1 new variables from partition 8.
+   - Removing 2 old variables from partition 9.
+   - Adding 2 new variables from partition 9.
+   - Removing 1 old variables from partition 10.
+   - Adding 1 new variables from partition 10.
+
+--- Current State of Master Selection List (Candidates for Stage 2) ---
+  Partition 1: 1 vars -> [50]
+  Partition 2: 2 vars -> [150, 166]
+  Partition 3: 2 vars -> [250, 291]
+  Partition 4: 1 vars -> [350]
+  Partition 5: 1 vars -> [450]
+  Partition 6: 100 vars -> [500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530, 531, 532, 533, 534, 535, 536, 537, 538, 539, 540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568, 569, 570, 571, 572, 573, 574, 575, 576, 577, 578, 579, 580, 581, 582, 583, 584, 585, 586, 587, 588, 589, 590, 591, 592, 593, 594, 595, 596, 597, 598, 599]
+  Partition 7: 1 vars -> [650]
+  Partition 8: 1 vars -> [750]
+  Partition 9: 2 vars -> [813, 850]
+  Partition 10: 1 vars -> [950]
+
+--- Stage 1 Complete (turn=3): 112 unique variables in master list ---
+--- Stage 2 Complete (turn=3): 최종 선택 11개 ---
+50, 350, 510, 523, 535, 539, 540, 544, 558, 750, 813
+
+##### TURN 4/10 #####
+[Strategy] Visiting 2 random partitions: [3 1]
+
+=== Processing Partition 3/10 (turn=4) ===
+   -> a1 init (WarmStart(overlap)): selected=2, S_cv=-11.761402
+     - a2 try 01 (SSVS): S_post=-382.479106, S_pip=12.958670, S_fdr=-inf, S_cv=-10.837909  >> 갱신
+   -> Partition 3 Result: 2 vars selected (SSVS)
+
+=== Processing Partition 1/10 (turn=4) ===
+   -> a1 init (WarmStart(overlap)): selected=1, S_cv=-13.807478
+     - a2 try 01 (SSVS): S_post=-381.573217, S_pip=13.815510, S_fdr=-inf, S_cv=-14.053631  >> 갱신
+   -> Partition 1 Result: 1 vars selected (SSVS)
+
+--- Updating Master Selection List based on Stage 1 results ---
+   - Removing 2 old variables from partition 3.
+   - Adding 2 new variables from partition 3.
+   - Removing 1 old variables from partition 1.
+   - Adding 1 new variables from partition 1.
+
+--- Current State of Master Selection List (Candidates for Stage 2) ---
+  Partition 1: 1 vars -> [50]
+  Partition 2: 2 vars -> [150, 166]
+  Partition 3: 2 vars -> [250, 291]
+  Partition 4: 1 vars -> [350]
+  Partition 5: 1 vars -> [450]
+  Partition 6: 100 vars -> [500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530, 531, 532, 533, 534, 535, 536, 537, 538, 539, 540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568, 569, 570, 571, 572, 573, 574, 575, 576, 577, 578, 579, 580, 581, 582, 583, 584, 585, 586, 587, 588, 589, 590, 591, 592, 593, 594, 595, 596, 597, 598, 599]
+  Partition 7: 1 vars -> [650]
+  Partition 8: 1 vars -> [750]
+  Partition 9: 2 vars -> [813, 850]
+  Partition 10: 1 vars -> [950]
+
+--- Stage 1 Complete (turn=4): 112 unique variables in master list ---
+--- Stage 2 Complete (turn=4): 최종 선택 11개 ---
+50, 350, 450, 510, 523, 535, 539, 540, 584, 750, 813
+
+##### TURN 5/10 #####
+[Strategy] Visiting all 10 partitions in order.
+
+=== Processing Partition 1/10 (turn=5) ===
+   -> a1 init (WarmStart(overlap)): selected=1, S_cv=-11.122156
+     - a2 try 01 (SSVS): S_post=-381.573217, S_pip=13.815510, S_fdr=-inf, S_cv=-12.961724  >> 갱신
+   -> Partition 1 Result: 1 vars selected (SSVS)
+
+=== Processing Partition 2/10 (turn=5) ===
+   -> a1 init (WarmStart(overlap)): selected=2, S_cv=-13.736272
+     - a2 try 01 (CBS): S_post=-387.797341, S_pip=13.815510, S_fdr=-inf, S_cv=-14.877362  >> 갱신
+   -> Partition 2 Result: 1 vars selected (CBS)
+
+=== Processing Partition 3/10 (turn=5) ===
+   -> a1 init (WarmStart(overlap)): selected=2, S_cv=-9.151128
+     - a2 try 01 (SAM): S_post=-378.580607, S_pip=-17.442919, S_fdr=0.292045, S_cv=-8.339083  >> 갱신
+   -> Partition 3 Result: 2 vars selected (SAM)
+
+=== Processing Partition 4/10 (turn=5) ===
+   -> a1 init (WarmStart(overlap)): selected=1, S_cv=-15.833745
+     - a2 try 01 (SSVS): S_post=-381.620358, S_pip=13.815510, S_fdr=-inf, S_cv=-15.732338  >> 갱신
+   -> Partition 4 Result: 1 vars selected (SSVS)
+
+=== Processing Partition 5/10 (turn=5) ===
+   -> a1 init (WarmStart(overlap)): selected=1, S_cv=-10.134122
+     - a2 try 01 (CBS): S_post=-385.077673, S_pip=13.815510, S_fdr=-inf, S_cv=-21.404171  >> 갱신
+   -> Partition 5 Result: 1 vars selected (CBS)
+
+=== Processing Partition 6/10 (turn=5) ===
+   -> a1 init (WarmStart(overlap)): selected=100, S_cv=-38.709122
+     - a2 try 01 (SAM): S_post=-374.282145, S_pip=-10.549929, S_fdr=0.388548, S_cv=-8.287586  >> 갱신
+   -> Partition 6 Result: 2 vars selected (SAM)
+
+=== Processing Partition 7/10 (turn=5) ===
+   -> a1 init (WarmStart(overlap)): selected=1, S_cv=-16.231891
+     - a2 try 01 (SAM): S_post=-383.042087, S_pip=-13.815510, S_fdr=0.011591, S_cv=-13.892393  >> 갱신
+   -> Partition 7 Result: 1 vars selected (SAM)
+
+=== Processing Partition 8/10 (turn=5) ===
+   -> a1 init (WarmStart(overlap)): selected=1, S_cv=-11.933957
+     - a2 try 01 (CBS): S_post=-371.516376, S_pip=13.815510, S_fdr=-inf, S_cv=-7.869324  >> 갱신
+   -> Partition 8 Result: 1 vars selected (CBS)
+
+=== Processing Partition 9/10 (turn=5) ===
+   -> a1 init (WarmStart(overlap)): selected=2, S_cv=-11.007187
+     - a2 try 01 (CBS): S_post=-382.868047, S_pip=13.815510, S_fdr=-inf, S_cv=-10.573458  >> 갱신
+   -> Partition 9 Result: 1 vars selected (CBS)
+
+=== Processing Partition 10/10 (turn=5) ===
+   -> a1 init (WarmStart(overlap)): selected=1, S_cv=-13.787665
+     - a2 try 01 (CBS): S_post=-382.089224, S_pip=13.815510, S_fdr=-inf, S_cv=-16.154592  >> 갱신
+   -> Partition 10 Result: 1 vars selected (CBS)
+
+--- Updating Master Selection List based on Stage 1 results ---
+   - Removing 1 old variables from partition 1.
+   - Adding 1 new variables from partition 1.
+   - Removing 2 old variables from partition 2.
+   - Adding 1 new variables from partition 2.
+   - Removing 2 old variables from partition 3.
+   - Adding 2 new variables from partition 3.
+   - Removing 1 old variables from partition 4.
+   - Adding 1 new variables from partition 4.
+   - Removing 1 old variables from partition 5.
+   - Adding 1 new variables from partition 5.
+   - Removing 100 old variables from partition 6.
+   - Adding 2 new variables from partition 6.
+   - Removing 1 old variables from partition 7.
+   - Adding 1 new variables from partition 7.
+   - Removing 1 old variables from partition 8.
+   - Adding 1 new variables from partition 8.
+   - Removing 2 old variables from partition 9.
+   - Adding 1 new variables from partition 9.
+   - Removing 1 old variables from partition 10.
+   - Adding 1 new variables from partition 10.
+
+--- Current State of Master Selection List (Candidates for Stage 2) ---
+  Partition 1: 1 vars -> [50]
+  Partition 2: 1 vars -> [150]
+  Partition 3: 2 vars -> [250, 291]
+  Partition 4: 1 vars -> [350]
+  Partition 5: 1 vars -> [450]
+  Partition 6: 2 vars -> [532, 550]
+  Partition 7: 1 vars -> [650]
+  Partition 8: 1 vars -> [750]
+  Partition 9: 1 vars -> [850]
+  Partition 10: 1 vars -> [950]
+
+--- Stage 1 Complete (turn=5): 12 unique variables in master list ---
+--- Stage 2 Complete (turn=5): 최종 선택 4개 ---
+291, 350, 450, 550
+
+##### TURN 6/10 #####
+[Strategy] Visiting 1 random partition: [6]
+
+=== Processing Partition 6/10 (turn=6) ===
+   -> a1 init (WarmStart(overlap)): selected=2, S_cv=-7.880744
+     - a2 try 01 (SAM): S_post=-374.282145, S_pip=-12.799564, S_fdr=0.434899, S_cv=-9.491663  >> 갱신
+   -> Partition 6 Result: 2 vars selected (SAM)
+
+--- Updating Master Selection List based on Stage 1 results ---
+   - Removing 2 old variables from partition 6.
+   - Adding 2 new variables from partition 6.
+
+--- Current State of Master Selection List (Candidates for Stage 2) ---
+  Partition 1: 1 vars -> [50]
+  Partition 2: 1 vars -> [150]
+  Partition 3: 2 vars -> [250, 291]
+  Partition 4: 1 vars -> [350]
+  Partition 5: 1 vars -> [450]
+  Partition 6: 2 vars -> [532, 550]
+  Partition 7: 1 vars -> [650]
+  Partition 8: 1 vars -> [750]
+  Partition 9: 1 vars -> [850]
+  Partition 10: 1 vars -> [950]
+
+--- Stage 1 Complete (turn=6): 12 unique variables in master list ---
+--- Stage 2 Complete (turn=6): 최종 선택 3개 ---
+291, 350, 450
+
+##### TURN 7/10 #####
+[Strategy] Visiting 1 random partition: [9]
+
+=== Processing Partition 9/10 (turn=7) ===
+   -> a1 init (WarmStart(overlap)): selected=1, S_cv=-9.368517
+     - a2 try 01 (SAM): S_post=-378.428273, S_pip=-19.649288, S_fdr=0.267225, S_cv=-11.512793  >> 갱신
+   -> Partition 9 Result: 2 vars selected (SAM)
+
+--- Updating Master Selection List based on Stage 1 results ---
+   - Removing 1 old variables from partition 9.
+   - Adding 2 new variables from partition 9.
+
+--- Current State of Master Selection List (Candidates for Stage 2) ---
+  Partition 1: 1 vars -> [50]
+  Partition 2: 1 vars -> [150]
+  Partition 3: 2 vars -> [250, 291]
+  Partition 4: 1 vars -> [350]
+  Partition 5: 1 vars -> [450]
+  Partition 6: 2 vars -> [532, 550]
+  Partition 7: 1 vars -> [650]
+  Partition 8: 1 vars -> [750]
+  Partition 9: 2 vars -> [813, 850]
+  Partition 10: 1 vars -> [950]
+
+--- Stage 1 Complete (turn=7): 13 unique variables in master list ---
+--- Stage 2 Complete (turn=7): 최종 선택 3개 ---
+50, 532, 950
+
+##### TURN 8/10 #####
+[Strategy] Visiting 2 random partitions: [1 6]
+
+=== Processing Partition 1/10 (turn=8) ===
+   -> a1 init (WarmStart(overlap)): selected=1, S_cv=-11.732077
+     - a2 try 01 (CBS): S_post=-381.573217, S_pip=13.815510, S_fdr=-inf, S_cv=-11.331111  >> 갱신
+   -> Partition 1 Result: 1 vars selected (CBS)
+
+=== Processing Partition 6/10 (turn=8) ===
+   -> a1 init (WarmStart(overlap)): selected=2, S_cv=-8.987450
+     - a2 try 01 (SAM): S_post=-374.282145, S_pip=-18.926301, S_fdr=0.264700, S_cv=-12.877470  >> 갱신
+   -> Partition 6 Result: 2 vars selected (SAM)
+
+--- Updating Master Selection List based on Stage 1 results ---
+   - Removing 1 old variables from partition 1.
+   - Adding 1 new variables from partition 1.
+   - Removing 2 old variables from partition 6.
+   - Adding 2 new variables from partition 6.
+
+--- Current State of Master Selection List (Candidates for Stage 2) ---
+  Partition 1: 1 vars -> [50]
+  Partition 2: 1 vars -> [150]
+  Partition 3: 2 vars -> [250, 291]
+  Partition 4: 1 vars -> [350]
+  Partition 5: 1 vars -> [450]
+  Partition 6: 2 vars -> [532, 550]
+  Partition 7: 1 vars -> [650]
+  Partition 8: 1 vars -> [750]
+  Partition 9: 2 vars -> [813, 850]
+  Partition 10: 1 vars -> [950]
+
+--- Stage 1 Complete (turn=8): 13 unique variables in master list ---
+--- Stage 2 Complete (turn=8): 최종 선택 4개 ---
+50, 150, 532, 950
+
+##### TURN 9/10 #####
+[Strategy] Visiting 1 random partition: [3]
+
+=== Processing Partition 3/10 (turn=9) ===
+   -> a1 init (WarmStart(overlap)): selected=2, S_cv=-10.400079
+     - a2 try 01 (CBS): S_post=-383.787840, S_pip=13.815510, S_fdr=-inf, S_cv=-21.186286  >> 갱신
+   -> Partition 3 Result: 1 vars selected (CBS)
+
+--- Updating Master Selection List based on Stage 1 results ---
+   - Removing 2 old variables from partition 3.
+   - Adding 1 new variables from partition 3.
+
+--- Current State of Master Selection List (Candidates for Stage 2) ---
+  Partition 1: 1 vars -> [50]
+  Partition 2: 1 vars -> [150]
+  Partition 3: 1 vars -> [250]
+  Partition 4: 1 vars -> [350]
+  Partition 5: 1 vars -> [450]
+  Partition 6: 2 vars -> [532, 550]
+  Partition 7: 1 vars -> [650]
+  Partition 8: 1 vars -> [750]
+  Partition 9: 2 vars -> [813, 850]
+  Partition 10: 1 vars -> [950]
+
+--- Stage 1 Complete (turn=9): 12 unique variables in master list ---
+--- Stage 2 Complete (turn=9): 최종 선택 5개 ---
+50, 350, 450, 532, 950
+
+##### TURN 10/10 #####
+[Strategy] Visiting 2 random partitions: [4 2]
+
+=== Processing Partition 4/10 (turn=10) ===
+   -> a1 init (WarmStart(overlap)): selected=1, S_cv=-15.036094
+     - a2 try 01 (SAM): S_post=-379.750719, S_pip=-10.776289, S_fdr=0.380426, S_cv=-6.116279  >> 갱신
+   -> Partition 4 Result: 2 vars selected (SAM)
+
+=== Processing Partition 2/10 (turn=10) ===
+   -> a1 init (WarmStart(overlap)): selected=1, S_cv=-11.518861
+     - a2 try 01 (CBS): S_post=-387.797341, S_pip=13.815510, S_fdr=-inf, S_cv=-21.783490  >> 갱신
+   -> Partition 2 Result: 1 vars selected (CBS)
+
+--- Updating Master Selection List based on Stage 1 results ---
+   - Removing 1 old variables from partition 4.
+   - Adding 2 new variables from partition 4.
+   - Removing 1 old variables from partition 2.
+   - Adding 1 new variables from partition 2.
+
+--- Current State of Master Selection List (Candidates for Stage 2) ---
+  Partition 1: 1 vars -> [50]
+  Partition 2: 1 vars -> [150]
+  Partition 3: 1 vars -> [250]
+  Partition 4: 2 vars -> [350, 377]
+  Partition 5: 1 vars -> [450]
+  Partition 6: 2 vars -> [532, 550]
+  Partition 7: 1 vars -> [650]
+  Partition 8: 1 vars -> [750]
+  Partition 9: 2 vars -> [813, 850]
+  Partition 10: 1 vars -> [950]
+
+--- Stage 1 Complete (turn=10): 13 unique variables in master list ---
+--- Stage 2 Complete (turn=10): 최종 선택 2개 ---
+50, 950
+
+==================================================
+=== FINAL SUMMARY ===
+==================================================
+
+Total partition visit counts over all turns:
+  - Partition 1: Visited 5 time(s)
+  - Partition 2: Visited 4 time(s)
+  - Partition 3: Visited 6 time(s)
+  - Partition 4: Visited 4 time(s)
+  - Partition 5: Visited 4 time(s)
+  - Partition 6: Visited 5 time(s)
+  - Partition 7: Visited 3 time(s)
+  - Partition 8: Visited 3 time(s)
+  - Partition 9: Visited 4 time(s)
+  - Partition 10: Visited 3 time(s)
+
+Final state of Master Selection List:
+  Partition 1: 1 vars -> [50]
+  Partition 2: 1 vars -> [150]
+  Partition 3: 1 vars -> [250]
+  Partition 4: 2 vars -> [350, 377]
+  Partition 5: 1 vars -> [450]
+  Partition 6: 2 vars -> [532, 550]
+  Partition 7: 1 vars -> [650]
+  Partition 8: 1 vars -> [750]
+  Partition 9: 2 vars -> [813, 850]
+  Partition 10: 1 vars -> [950]
