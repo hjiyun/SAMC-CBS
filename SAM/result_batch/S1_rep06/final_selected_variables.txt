@@ -1,0 +1,7 @@
+=== SAM Variable Selection Final Results ===
+
+No variables were selected in the final analysis.
+This may indicate:
+1. Very stringent FDR threshold (0.5)
+2. Weak signal in the data
+3. Need for parameter adjustment

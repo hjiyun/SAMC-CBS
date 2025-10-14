@@ -1,0 +1,22 @@
+=== SAM Variable Selection Final Results ===
+
+Analysis Date: 2025-10-14 18:11:23
+Random Seed: 880214656
+
+Data Information:
+- Total variables: 1000
+- Sample size: 100
+- Number of partitions: 10
+
+Stage 1 (Partitioned Analysis):
+- FDR threshold: 0.6
+- Variables selected: 13
+
+Stage 2 (Final Analysis):
+- FDR threshold: 0.5
+- Final variables selected: 3
+
+Selected Variable Indices:
+  1. Variable 50
+  2. Variable 350
+  3. Variable 650
