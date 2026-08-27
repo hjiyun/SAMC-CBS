@@ -1,0 +1,72 @@
+# ---------------------------------------------------------------
+# 대용량 원본 데이터 — GEO(GSE2990)에서 재다운로드 가능
+# ---------------------------------------------------------------
+GSE2990_RAW/*
+!GSE2990_RAW/*.R
+!GSE2990_RAW/true_signal_indices*.txt
+GSE2990_RMA*.csv
+expr_MAD_filtered.csv
+*.RData
+*.RDataTmp
+*.rds
+
+# ---------------------------------------------------------------
+# 설계행렬·응답벡터 — R 스크립트로 재생성 가능
+#   (재생성: GSE2990_RAW/data.R, GSE2990_RAW/logit_data.R, y생성.R)
+# ---------------------------------------------------------------
+X.txt
+X1.txt
+X2.txt
+X_g.txt
+X_lo.txt
+X_gauss.txt
+y.txt
+y1.txt
+y2.txt
+y_g.txt
+y_lo.txt
+y_gauss.txt
+y_continuous*.csv
+XY_combined*.csv
+Xgene*.txt
+**/S1_rep*_x.txt
+**/S1_rep*_y.txt
+**/SNP*.txt
+**/MSNeg*.txt
+
+# ---------------------------------------------------------------
+# MCMC 중간 산출물 — 6만 개 이상, 실행 시 재생성
+#   요약표(metrics_summary.tsv, final_log.txt 등)만 저장소에 포함
+# ---------------------------------------------------------------
+**/ee_part*
+**/FDR_part*
+**/entropy_part*
+**/turn_*_final_selection.tsv
+**/stage2_final_selected_outer*.tsv
+**/Select.log
+**/Select_hybrid.log
+**/output_files_summary.txt
+
+# ---------------------------------------------------------------
+# 제3자 배포 패키지 — 원논문 저자 배포본(코드+데이터), 별도 취득
+#   Song & Liang, "A Split-and-Merge Bayesian Variable Selection
+#   Approach for Ultra-high Dimensional Regression"
+# ---------------------------------------------------------------
+split_merge_BVS_data_code/
+
+# ---------------------------------------------------------------
+# 개인 작성 문서 (저장소 비공개)
+# ---------------------------------------------------------------
+SAMC-CBS_프로젝트_정리.md
+
+# ---------------------------------------------------------------
+# 기타
+# ---------------------------------------------------------------
+__pycache__/
+*.pyc
+__MACOSX/
+.Rhistory
+.RDataTmp
+tempCodeRunnerFile.*
+*.numbers
+*.xlsx
