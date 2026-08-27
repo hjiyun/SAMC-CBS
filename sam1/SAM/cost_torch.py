@@ -11,7 +11,7 @@ def set_torch_context(x_np, y_np, data_num, lam, aa, bb, vnn):
     _lam = float(lam)
     _aa  = float(aa)
     _bb  = float(bb)
-    # ★ vn은 (0,1)로 강제 클램프
+    # vn은 (0,1)로 강제 클램프
     _vn  = float(min(max(vnn, 1e-6), 1-1e-6))
     _DataP_total = _DataX_t.shape[1] + 1  # +intercept
 
@@ -48,7 +48,7 @@ def compute_cost_torch(x_np):
     # mask (intercept 제외)
     m = torch.tensor(x_np[1:] == 1, dtype=torch.bool, device=device)
     dim = int(m.sum().item())
-    # ★ 공집합이면 inf 말고 큰 유한값 반환
+    # 공집합이면 inf 말고 큰 유한값 반환
     if dim == 0:
         return 1e12
 
@@ -71,7 +71,7 @@ def compute_cost_torch(x_np):
     A[diag, diag] += lam / (N + 1.0)
     B[diag, diag] += lam
 
-    # ★ 치올레스키 재시도(지터 점증)
+    # 치올레스키 재시도(지터 점증)
     def chol_logdet_z(Amat):
         jitter = 0.0
         for k in range(4):           # 최대 4번
@@ -105,7 +105,7 @@ def compute_cost_torch(x_np):
     # sigma2
     quad   = (z * temp).sum()
     sigma2 = _yty - (N / (N + 1.0)) * quad
-    # ★ 음/0 방지
+    # 음/0 방지
     sigma2 = torch.clamp(sigma2, min=torch.tensor(1e-12, dtype=torch.float64, device=device))
 
     # nlogp (모두 유한이 되게 clamp)

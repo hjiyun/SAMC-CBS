@@ -158,7 +158,7 @@ def debug_samc_fdr_connection(parti):
     
     # 1. 파일 존재 확인
     if os.path.exists(filename):
-        print(f"✓ File exists: {filename}")
+        print(f"File exists: {filename}")
         
         # 2. 파일 내용 확인
         with open(filename, "r") as f:
@@ -166,7 +166,7 @@ def debug_samc_fdr_connection(parti):
             print(f"File has {len(lines)} lines")
 
     else:
-        print(f"✗ File missing: {filename}")
+        print(f"File missing: {filename}")
     
     print("=" * 50)
 
@@ -280,7 +280,7 @@ def main(x_path=None, y_path=None):
             DataNum, LDataP = LDataX.shape
             print(f"Loaded custom data: {DataNum} samples × {LDataP} features")
         except Exception as e:
-            print(f"❌ Error loading custom data: {e}")
+            print(f"Error loading custom data: {e}")
             return
     else:
         # fallback (기존 함수 사용)
@@ -389,7 +389,7 @@ def main(x_path=None, y_path=None):
         
         # SAMC 직후 디버깅
         debug_samc_fdr_connection(parti)
-        # 🔥 해결책 5: SAMC 결과 검증 🔥
+        # 해결책 5: SAMC 결과 검증
         print(f"\n=== Validating SAMC results for partition {parti} ===")
         
         # .sol 파일에서 marginal probability 읽기
@@ -421,30 +421,30 @@ def main(x_path=None, y_path=None):
                 print(f"  Variables with prob > 0.01: {nonzero}")
                 print(f"  Variables with prob > 0.10: {high_prob}")
                 
-                # 🔥 경고: Marginal probability가 너무 낮으면 🔥
+                # 경고: Marginal probability가 너무 낮으면
                 if np.max(marginal_probs) < 0.05:
-                    print(f"⚠️ CRITICAL WARNING: All marginal probabilities < 0.05!")
+                    print(f"CRITICAL WARNING: All marginal probabilities < 0.05!")
                     print(f"   SAMC may not have converged properly.")
                     print(f"   Consider:")
                     print(f"   1. Increasing iterations (currently {total_iteration})")
                     print(f"   2. Adjusting learning rate (rho)")
                     print(f"   3. Checking cost function for numerical issues")
                 
-                # 🔥 경고: 모든 변수가 거의 동일한 확률 🔥
+                # 경고: 모든 변수가 거의 동일한 확률
                 if np.std(marginal_probs) < 0.01 and np.mean(marginal_probs) > 0:
-                    print(f"⚠️ WARNING: Marginal probabilities are too uniform!")
+                    print(f"WARNING: Marginal probabilities are too uniform!")
                     print(f"   Std: {np.std(marginal_probs):.6f}")
                     print(f"   SAMC may be stuck or not exploring properly.")
                 
-                # 🔥 경고: 너무 많은 변수가 높은 확률 🔥
+                # 경고: 너무 많은 변수가 높은 확률
                 if high_prob > DataP * 0.8:
-                    print(f"⚠️ WARNING: Too many variables have high probability!")
+                    print(f"WARNING: Too many variables have high probability!")
                     print(f"   {high_prob}/{DataP} variables have prob > 0.10")
                     print(f"   This may lead to over-selection.")
             else:
-                print(f"❌ ERROR: Could not read marginal probabilities from {sol_file}")
+                print(f"ERROR: Could not read marginal probabilities from {sol_file}")
         else:
-            print(f"❌ ERROR: SAMC output file not found: {sol_file}")
+            print(f"ERROR: SAMC output file not found: {sol_file}")
             print(f"   Skipping this partition.")
             continue  # 이 파티션 건너뛰기
         

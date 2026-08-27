@@ -19,7 +19,7 @@ def run_all_scenarios():
 
         print(f"\n=== [실행 중] S1_rep{rep_str} ===")
         if not os.path.exists(x_path) or not os.path.exists(y_path):
-            print(f"⚠️ 파일 없음: {x_path} 또는 {y_path}")
+            print(f"파일 없음: {x_path} 또는 {y_path}")
             continue
 
         # ----- 데이터 로드 -----
@@ -77,7 +77,7 @@ def run_all_scenarios():
             f.write(f"MAP 모델 선택 변수 ({len(selected_vars)}개):\n")
             f.write(", ".join(map(str, selected_vars)) + "\n")
 
-        print(f"✅ S1_rep{rep_str} 완료 — 선택 변수 {len(selected_vars)}개, 저장: {save_path}")
+        print(f"S1_rep{rep_str} 완료 — 선택 변수 {len(selected_vars)}개, 저장: {save_path}")
 
     # ----- 전체 요약 저장 -----
     summary_path = os.path.join(RESULT_DIR, "S1_HybridCBS_summary.txt")
@@ -90,7 +90,7 @@ def run_all_scenarios():
                 f"n_selected={s['n_selected']}, "
                 f"selected_vars={s['selected_vars']}\n"
             )
-    print(f"\n📁 전체 요약 저장 완료 → {summary_path}")
+    print(f"\n 전체 요약 저장 완료 → {summary_path}")
 
 if __name__ == "__main__":
     run_all_scenarios()

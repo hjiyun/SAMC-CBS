@@ -494,7 +494,7 @@ def run_100_times():
             print(f"  최종: {final_vars_str}")
             
         except Exception as e:
-            print(f"  ❌ 에러: {e}")
+            print(f"에러: {e}")
             continue
     
     # 결과 저장
@@ -568,7 +568,7 @@ def save_results(all_results):
             frequency = count / len(all_results) * 100
             f.write(f"  {i+1:2d}. 변수 {var:4d}: {count:2d}회 ({frequency:5.1f}%)\n")
     
-    print(f"\n💾 결과 저장 완료:")
+    print(f"\n 결과 저장 완료:")
     print(f"  상세 결과: {detailed_file}")
     print(f"  요약 결과: {summary_file}")
 

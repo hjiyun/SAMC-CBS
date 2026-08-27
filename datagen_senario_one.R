@@ -46,7 +46,7 @@ write.table(available_vars,
             row.names=FALSE, col.names=FALSE, sep="\t")
 
 # (4) 확인 출력
-cat("✅ Full dataset created.\n")
+cat("Full dataset created.\n")
 cat("X_full: ", nrow(snp_matrix), "samples ×", ncol(snp_matrix), "SNPs\n")
 cat("Number of true signal SNPs:", length(available_vars), "\n")
 cat("Mean of y (Pr(y=1)):", mean(binary_outcome), "\n")

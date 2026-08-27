@@ -692,7 +692,7 @@ def main_hybrid():
                     partition_DataX,
                     partition_indices,
                     sam_lite=(method2 == "SAM"),
-                    init_loc=warmstart_loc,   # ★ 항상 여기서는 warmstart_loc 사용
+                    init_loc=warmstart_loc,   # 항상 여기서는 warmstart_loc 사용
                 )
                 (cand_selected_global,
                 cand_selected_loc,
@@ -855,7 +855,7 @@ def main_hybrid():
                 pip = pips_final[i] if (pips_final is not None and i < len(pips_final)) else np.nan
                 f.write(f"{gidx}\t{q2:.6f}\t{('NA' if isinstance(pip, float) and (np.isnan(pip)) else (f'{pip:.6f}' if isinstance(pip, (float, np.floating)) else 'NA'))}\n")
 
-        # ★ 다음 바깥 반복의 전역 초깃값으로 사용
+        # 다음 바깥 반복의 전역 초깃값으로 사용
         global_warmstart = list(map(int, final_indices))
 
 if __name__ == "__main__":

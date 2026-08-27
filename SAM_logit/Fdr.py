@@ -254,7 +254,7 @@ def FDR(fname):
     
     # 파일 존재 확인
     if not os.path.exists(filename):
-        print(f"✗ ERROR: File not found: {filename}")
+        print(f"ERROR: File not found: {filename}")
         print(f"Directory contents:")
         try:
             files = os.listdir(result_dir)
@@ -271,7 +271,7 @@ def FDR(fname):
             datap[i] = np.random.random() * 0.3 + 0.1
     else:
         # 파일 읽기
-        print(f"✓ File found, reading...")
+        print(f"File found, reading...")
         try:
             with open(filename, "r") as f:
                 for i in range(DataP):
@@ -286,11 +286,11 @@ def FDR(fname):
                     else:
                         raise ValueError(f"Not enough lines")
             
-            print(f"✓ Successfully read {DataP} probabilities")
+            print(f"Successfully read {DataP} probabilities")
             print(f"  Range: [{np.min(datap):.6f}, {np.max(datap):.6f}]")
             
         except Exception as e:
-            print(f"✗ Error reading file: {e}")
+            print(f"Error reading file: {e}")
             # Fallback
             for i in range(DataP):
                 no[i] = i + 1
@@ -345,7 +345,7 @@ def FDR(fname):
         if k > 0:
             mu[0] = mu[0] / k
             
-            # 🔥 분산 계산 with safety check 🔥
+            # 분산 계산 with safety check
             variance = alpha[0]/k - mu[0]*mu[0]
             
             # 수치 오류로 음수가 되는 경우 처리
@@ -353,13 +353,13 @@ def FDR(fname):
                 if variance > -1e-10:  # 매우 작은 음수 (반올림 오류)
                     variance = 1e-10
                 else:
-                    print(f"⚠️ Warning: negative variance {variance:.6e} for component 0")
+                    print(f"Warning: negative variance {variance:.6e} for component 0")
                     print(f"  mu[0]={mu[0]:.6f}, alpha[0]/k={alpha[0]/k:.6f}")
                     variance = 0.01  # fallback
             
             alpha[0] = math.sqrt(variance) * math.sqrt(2.0)
             
-            # 🔥 너무 작은 alpha 방지 🔥
+            # 너무 작은 alpha 방지
             if alpha[0] < 0.01:
                 alpha[0] = 0.01
         else:
@@ -397,7 +397,7 @@ def FDR(fname):
                     if variance > -1e-10:
                         variance = 1e-10
                     else:
-                        print(f"⚠️ Warning: negative variance {variance:.6e} for component {j}")
+                        print(f"Warning: negative variance {variance:.6e} for component {j}")
                         variance = 0.01
                 
                 alpha[j] = math.sqrt(variance) * math.sqrt(2.0)
@@ -420,7 +420,7 @@ def FDR(fname):
             if beta[j] < 0.1: beta[j] = 0.1
             if beta[j] > 10.0: beta[j] = 10.0
         
-        # 🔥 초기화 결과 확인 🔥
+        # 초기화 결과 확인
         print(f"  Initialized {grid} components:")
         for j in range(grid):
             print(f"    Component {j}: mu={mu[j]:.3f}, alpha={alpha[j]:.3f}, "
@@ -445,7 +445,7 @@ def FDR(fname):
                 for j in range(grid):
                     prob[j] = math.exp(logprob[j]) / sum_exp
                 
-                # 🔥 범위 체크 🔥
+                # 범위 체크
                 if sam[i] >= len(datax):
                     continue
                 
@@ -475,7 +475,7 @@ def FDR(fname):
                     j = indx2[k]
                     eta = math.exp(wei[j] - max_wei) / sum_exp
                     
-                    # 🔥 안정 상수 🔥
+                    # 안정 상수
                     EPS_ALPHA = 1e-12
                     EPS_T = 1e-12
                     
@@ -487,7 +487,7 @@ def FDR(fname):
                     t_raw = abs(z - mu[j]) / max(alpha[j], EPS_ALPHA)
                     t = max(t_raw, EPS_T)
                     
-                    # 🔥 Overflow 방지: log 변환 🔥
+                    # Overflow 방지: log 변환
                     logt = math.log(t)
                     
                     # beta * log(t) 가 너무 크면 제한
@@ -506,7 +506,7 @@ def FDR(fname):
                             pow_t_beta = 1.0
                             pow_t_bm1 = 1.0
                     
-                    # 🔥 Gradient 계산 🔥
+                    # Gradient 계산
                     # dmu
                     if z > mu[j]:
                         sign = 1.0
@@ -533,13 +533,13 @@ def FDR(fname):
                     except:
                         dbeta = 0.0
                     
-                    # 🔥 파라미터 업데이트 (stochastic gradient ascent) 🔥
+                    # 파라미터 업데이트 (stochastic gradient ascent)
                     mu[j] += delta * eta * dmu
                     alpha[j] += delta * eta * dalpha
                     beta[j] += delta * eta * dbeta
                     logprob[j] += delta * (eta - prob[j])
                     
-                    # 🔥 클리핑 🔥
+                    # 클리핑
                     if mu[j] < -10.0: mu[j] = -10.0
                     if mu[j] > 10.0: mu[j] = 10.0
                     if alpha[j] < 0.1: alpha[j] = 0.1
@@ -547,7 +547,7 @@ def FDR(fname):
                     if beta[j] < 0.1: beta[j] = 0.1
                     if beta[j] > 10.0: beta[j] = 10.0
             
-            # 🔥 디버깅: 매 100 iteration마다 출력 🔥
+            # 디버깅: 매 100 iteration마다 출력
             if (iteration + 1) % 100 == 0:
                 sum_exp = sum(math.exp(logprob[j]) for j in range(grid))
                 current_prob = [math.exp(logprob[j]) / sum_exp for j in range(grid)]
@@ -729,7 +729,7 @@ def FDR(fname):
     
     print(f"FDR computation complete for part {fname}")
 
-        # 🔥 FDR 결과 검증 및 디버깅 🔥
+        # FDR 결과 검증 및 디버깅
     print(f"\n=== FDR Results Validation for part {fname} ===")
     print(f"Q2 statistics:")
     print(f"  Min: {np.min(Q2):.6f}")

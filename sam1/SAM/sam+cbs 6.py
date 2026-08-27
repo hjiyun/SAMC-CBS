@@ -589,7 +589,7 @@ def main_hybrid():
                 partition_DataX,
                 partition_indices,
                 sam_lite=(method2 == "SAM"),
-                init_loc=warmstart_loc,        # ★ 핵심: 직전 최선 선택을 초깃값으로 주입
+                init_loc=warmstart_loc,        # 핵심: 직전 최선 선택을 초깃값으로 주입
             )
             (cand_selected_global,
             cand_selected_loc,
@@ -612,7 +612,7 @@ def main_hybrid():
                 best_tuple           = cand_tuple
                 best_comp            = cand_comp
                 best_method          = m2
-                warmstart_loc        = list(cand_selected_loc)  # ★ 갱신된 해를 다음 시도의 초깃값으로
+                warmstart_loc        = list(cand_selected_loc)  # 갱신된 해를 다음 시도의 초깃값으로
 
 
         # 최종 결과 요약 출력

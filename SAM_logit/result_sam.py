@@ -10,7 +10,7 @@ TRUE_IDX = {50,150,250,350,450,550,650,750,850,950}
 def extract_selected_vars(result_file):
     selected = []
     if not os.path.exists(result_file):
-        print(f"⚠️ 결과 파일 없음: {result_file}")
+        print(f"결과 파일 없음: {result_file}")
         return selected
     with open(result_file, "r", encoding="utf-8") as f:
         for line in f:
@@ -60,7 +60,7 @@ def main():
 
     out_path = os.path.join(RESULT_BASE, "S1_summary_table.txt")
     df.to_csv(out_path, sep="\t", index=False)
-    print(f"\n✅ 요약 결과 저장됨: {out_path}")
+    print(f"\n 요약 결과 저장됨: {out_path}")
 
 if __name__ == "__main__":
     main()

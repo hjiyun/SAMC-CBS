@@ -22,7 +22,7 @@ def run_samc_for_rep(rep):
     result_dir = os.path.join(RESULT_BASE, f"S1_rep{rep_str}")
     os.makedirs(result_dir, exist_ok=True)
 
-    # --- (✅ 중요) 랜덤 시드 변경 ---
+    # --- (중요) 랜덤 시드 변경 ---
     seed = np.random.randint(0, 2**31 - 1)
     np.random.seed(seed)
     random.seed(seed)
@@ -40,7 +40,7 @@ def run_samc_for_rep(rep):
     except Exception as e:
         print(f"오류 발생 (rep={rep_str}): {e}")
 
-    print(f"✅ 완료: 결과가 {result_dir}에 저장되었습니다.\n")
+    print(f"완료: 결과가 {result_dir}에 저장되었습니다.\n")
 
 def main_batch():
     """S1_rep00~09 전체 실행"""

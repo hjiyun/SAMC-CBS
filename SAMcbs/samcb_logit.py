@@ -31,7 +31,7 @@ DataNum = DataP = 0
 stepscale = total_iteration = warm = savestep = 0
 lowE = maxE = 0
 scale = 1.0
-rho = 0.3  # 🔥 로지스틱용 낮은 learning rate
+rho = 0.3  # 로지스틱용 낮은 learning rate
 temperature = 1.0
 bestx = None
 sze = 0
@@ -80,7 +80,7 @@ def load_logistic_data():
         DataY = np.loadtxt(DATA_Y_PATH)
         DataNum = len(DataY)
         
-        # 🔥 로지스틱은 중심화 하지 않음!
+        # 로지스틱은 중심화 하지 않음!
         if not np.all(np.isin(DataY, [0., 1.])):
             DataY = (DataY > 0.5).astype(float)
         
@@ -230,7 +230,7 @@ def main_hybrid_logit():
     mcmc_iterations_stage1 = 5000  # CBS/SSVS iteration
     mcmc_burn_in_stage1 = 2000
     
-    OUTER_REPEATS = 100  # 🔥 Turn 횟수 (1000 → 50으로 줄임)
+    OUTER_REPEATS = 100  # Turn 횟수 (1000 → 50으로 줄임)
     EPS = 1e-9
     
     datapcad = math.ceil(LDataP * 1.0 / partnumber) if partnumber > 0 else 0
@@ -373,7 +373,7 @@ def main_hybrid_logit():
                 DataP = sam_X.shape[1]
                 DataX = sam_X
                 
-                # 🔥 로지스틱용 충분한 iteration
+                # 로지스틱용 충분한 iteration
                 total_iteration = 800 * DataP
                 stepscale = 100 * DataP
                 warm = 100 * DataP
@@ -752,7 +752,7 @@ def main_hybrid_logit():
         stage2_input_vars = sorted(list(master_selection_map.keys()))
         
         if not stage2_input_vars:
-            print("\n⚠️  No variables in master list. Skipping Stage 2.")
+            print("\n No variables in master list. Skipping Stage 2.")
             continue
         
         print(f"\n{'='*80}")
@@ -766,7 +766,7 @@ def main_hybrid_logit():
         DataP = final_X.shape[1]
         DataX = final_X
         
-        # 🔥 Stage 2 파라미터 (더 충분하게)
+        # Stage 2 파라미터 (더 충분하게)
         total_iteration = 1000 * DataP  # 800 → 1000
         stepscale = 150 * DataP         # 100 → 150
         warm = 150 * DataP              # 100 → 150
@@ -804,7 +804,7 @@ def main_hybrid_logit():
         Q2_final = np.asarray(Fdr.Q2)[1:] if getattr(Fdr, "Q2", None) is not None else None
         
         if Q2_final is None:
-            print("⚠️  Final Q2 calculation failed. Skipping final selection.")
+            print("Final Q2 calculation failed. Skipping final selection.")
             continue
         
         print(f"\nFinal Q2 statistics:")
@@ -812,16 +812,16 @@ def main_hybrid_logit():
         print(f"  Max:  {np.max(Q2_final):.6f}")
         print(f"  Mean: {np.mean(Q2_final):.6f}")
         
-        # 🔥 Final selection with relaxed threshold if needed
+        # Final selection with relaxed threshold if needed
         final_mask = Q2_final < Qpoint2_stage2
         below_count = np.sum(final_mask)
         
         print(f"Variables below threshold {Qpoint2_stage2}: {below_count}")
         
-        # 🔥 너무 적으면 threshold 완화
+        # 너무 적으면 threshold 완화
         if below_count < 5:
             adaptive_thresh = np.percentile(Q2_final, 20)  # Top 20%
-            print(f"⚠️  Too few variables selected. Using adaptive threshold: {adaptive_thresh:.3f}")
+            print(f"Too few variables selected. Using adaptive threshold: {adaptive_thresh:.3f}")
             final_mask = Q2_final < adaptive_thresh
         
         final_indices = [stage2_input_vars[i] for i in np.where(final_mask)[0]]
@@ -836,13 +836,13 @@ def main_hybrid_logit():
             # True 변수 확인
             if len(true_idx) > 0:
                 hits = len(set(final_indices) & set(true_idx))
-                print(f"\n✅ True hits: {hits}/{len(true_idx)}")
+                print(f"\n True hits: {hits}/{len(true_idx)}")
                 print(f"   Recall: {hits/len(true_idx)*100:.1f}%")
                 if hits > 0:
                     true_selected = sorted(set(final_indices) & set(true_idx))
                     print(f"   Selected true vars: {true_selected}")
         else:
-            print("⚠️  No variables selected in final stage")
+            print("No variables selected in final stage")
         
         # 결과 저장
         out_path = get_result_path(f"turn_{outer:03d}_final_selection.tsv")

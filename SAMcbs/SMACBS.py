@@ -813,7 +813,7 @@ def main_hybrid_logit():
         MAX_STAGE2_INPUT = 200  # 최대 200개로 제한
 
         if len(stage2_input_vars_raw) > MAX_STAGE2_INPUT:
-            print(f"\n⚠️  Master list too large ({len(stage2_input_vars_raw)}). Pre-screening to {MAX_STAGE2_INPUT}...")
+            print(f"\n Master list too large ({len(stage2_input_vars_raw)}). Pre-screening to {MAX_STAGE2_INPUT}...")
             
             # 방법 1: CBS로 빠른 pre-screening
             try:
@@ -838,7 +838,7 @@ def main_hybrid_logit():
                 top_indices = np.argsort(-pre_pips)[:MAX_STAGE2_INPUT]
                 stage2_input_vars = [stage2_input_vars_raw[i] for i in top_indices]
                 
-                print(f"✓ Pre-screened to {len(stage2_input_vars)} variables using CBS")
+                print(f"Pre-screened to {len(stage2_input_vars)} variables using CBS")
                 
                 # True 변수 확인
                 if len(true_idx) > 0:
@@ -846,7 +846,7 @@ def main_hybrid_logit():
                     true_lost = len(set(stage2_input_vars_raw) & set(true_idx)) - true_kept
                     print(f"  True variables kept: {true_kept}")
                     if true_lost > 0:
-                        print(f"  ⚠️  True variables lost: {true_lost}")
+                        print(f"True variables lost: {true_lost}")
                 
             except Exception as e:
                 print(f"CBS pre-screening failed: {e}")
@@ -856,7 +856,7 @@ def main_hybrid_logit():
                     size=MAX_STAGE2_INPUT,
                     replace=False
                 ))
-                print(f"✓ Randomly sampled to {len(stage2_input_vars)} variables")
+                print(f"Randomly sampled to {len(stage2_input_vars)} variables")
         else:
             stage2_input_vars = stage2_input_vars_raw
 
@@ -866,7 +866,7 @@ def main_hybrid_logit():
         stage2_input_vars = sorted(list(master_selection_map.keys()))
         
         if not stage2_input_vars:
-            print("\n⚠️  No variables in master list. Skipping Stage 2.")
+            print("\n No variables in master list. Skipping Stage 2.")
             continue
         
         print(f"\n{'='*80}")
@@ -931,7 +931,7 @@ def main_hybrid_logit():
         Q2_final = np.asarray(Fdr.Q2)[1:] if getattr(Fdr, "Q2", None) is not None else None
         
         if Q2_final is None:
-            print("⚠️ Final Q2 calculation failed.")
+            print("Final Q2 calculation failed.")
             continue
         
         print(f"\nFinal Q2 statistics:")
@@ -947,7 +947,7 @@ def main_hybrid_logit():
         print(f"\nVariables with Q2 < {Qpoint2_stage2}: {below_count}")
         
         if below_count == 0 or np.min(Q2_final) > 0.6:
-            print(f"\n⚠️  Q2-based selection failed (min Q2={np.min(Q2_final):.3f})")
+            print(f"\n Q2-based selection failed (min Q2={np.min(Q2_final):.3f})")
             print("Falling back to CBS for final selection...")
             
             try:
@@ -1002,10 +1002,10 @@ def main_hybrid_logit():
                 
                 final_indices = [stage2_input_vars[i] for i in np.where(final_mask_cbs)[0]]
                 
-                print(f"✓ CBS fallback: selected {len(final_indices)} variables")
+                print(f"CBS fallback: selected {len(final_indices)} variables")
                 
             except Exception as e_cbs:
-                print(f"❌ CBS fallback failed: {e_cbs}")
+                print(f"CBS fallback failed: {e_cbs}")
                 import traceback
                 traceback.print_exc()
                 
@@ -1024,7 +1024,7 @@ def main_hybrid_logit():
                 k = min(MIN_FINAL_VARS, len(Q2_final))
                 top_k_idx = np.argsort(Q2_final)[:k]
                 adaptive_thresh = Q2_final[top_k_idx[-1]]
-                print(f"⚠️  Too few selected. Using Top-{k} strategy (threshold={adaptive_thresh:.3f})")
+                print(f"Too few selected. Using Top-{k} strategy (threshold={adaptive_thresh:.3f})")
                 final_mask = np.zeros(len(Q2_final), dtype=bool)
                 final_mask[top_k_idx] = True
             
@@ -1042,7 +1042,7 @@ def main_hybrid_logit():
             # True 변수 확인
             if len(true_idx) > 0:
                 hits = len(set(final_indices) & set(true_idx))
-                print(f"\n✅ True hits: {hits}/{len(true_idx)}")
+                print(f"\n True hits: {hits}/{len(true_idx)}")
                 print(f"   Recall: {hits/len(true_idx)*100:.1f}%")
                 print(f"   Precision: {hits/len(final_indices)*100:.1f}%")
                 
@@ -1054,7 +1054,7 @@ def main_hybrid_logit():
                 if missed:
                     print(f"   Missed true vars: {missed[:10]}..." if len(missed) > 10 else f"   Missed true vars: {missed}")
         else:
-            print("⚠️  No variables selected in final stage")
+            print("No variables selected in final stage")
         
         # 결과 저장
         out_path = get_result_path(f"turn_{outer:03d}_final_selection.tsv")

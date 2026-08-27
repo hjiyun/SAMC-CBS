@@ -463,7 +463,7 @@ def main():
     print("-" * 35)
     top = np.argsort(-inc)[:50]
     for rank, j in enumerate(top, 1):
-        is_true = "✓" if len(true_idx) > 0 and model.screen_idx[j] in true_idx else ""
+        is_true = "" if len(true_idx) > 0 and model.screen_idx[j] in true_idx else ""
         print(f"{rank:3d}.  {model.screen_idx[j]:5d}  {inc[j]:.4f}  {is_true:2s}")
     
     # FSR, NSR, r_cv 계산 

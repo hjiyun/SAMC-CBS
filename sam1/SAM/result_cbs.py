@@ -80,7 +80,7 @@ def main():
         rep_str = f"{rep:02d}"
         file_path = os.path.join(RESULT_DIR, f"S1_rep{rep_str}_HybridCBS_result.txt")
         if not os.path.exists(file_path):
-            print(f"⚠️ 파일 없음: {file_path}")
+            print(f"파일 없음: {file_path}")
             continue
 
         selected_vars = _parse_selected_vars(file_path)
@@ -89,12 +89,12 @@ def main():
         results.append(m)
 
     if not results:
-        print("⚠️ 평가할 결과 파일이 없습니다.")
+        print("평가할 결과 파일이 없습니다.")
         return
 
     avg, sd = _print_table(results)
     _save_tsv(results, OUT_TABLE, avg, sd)
-    print(f"\n✅ 저장 완료: {OUT_TABLE}")
+    print(f"\n 저장 완료: {OUT_TABLE}")
 
 
 if __name__ == "__main__":

@@ -240,7 +240,7 @@ def FDR(fname):
     
     # ... 기존 초기화 코드 ...
     
-    # 🔥 이 부분을 완전히 교체하세요 🔥
+    # 이 부분을 완전히 교체하세요
     datax = np.zeros(DataP)
     datap = np.zeros(DataP)
     no = np.zeros(DataP, dtype=int)
@@ -638,7 +638,7 @@ def FDR(fname):
     
     print(f"FDR computation complete for part {fname}")
 
-        # 🔥 FDR 결과 검증 및 디버깅 🔥
+        # FDR 결과 검증 및 디버깅
     print(f"\n=== FDR Results Validation for part {fname} ===")
     print(f"Q2 statistics:")
     print(f"  Min: {np.min(Q2):.6f}")

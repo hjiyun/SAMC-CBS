@@ -47,7 +47,7 @@ for rep in range(10):
     log_path = os.path.join(RESULT_ROOT, rep_str, "final_log.txt")
 
     if not os.path.exists(log_path):
-        print(f"⚠️ {rep_str}: 로그 파일 없음 → {log_path}")
+        print(f"{rep_str}: 로그 파일 없음 → {log_path}")
         continue
 
     with open(log_path, "r", encoding="utf-8") as f:
@@ -56,13 +56,13 @@ for rep in range(10):
     # "Current State of Master Selection List" 블록 추출
     m = re.search(r"--- Current State of Master Selection List.*?(?=\n--- Stage 1|$)", text, re.DOTALL)
     if not m:
-        print(f"⚠️ {rep_str}: 블록 없음 (Stage 2 전 상태 미포함)")
+        print(f"{rep_str}: 블록 없음 (Stage 2 전 상태 미포함)")
         continue
 
     block = m.group(0)
     partitions = parse_master_selection_block(block)
     if not partitions:
-        print(f"⚠️ {rep_str}: 파티션 정보 없음")
+        print(f"{rep_str}: 파티션 정보 없음")
         continue
 
     # 중복 제거 후 전체 ζ 집합
@@ -91,6 +91,6 @@ if results:
             f.write(f"{r[0]}\t{r[1]}\t{r[2]}\t{r[3]:.2f}\t{r[4]:.2f}\n")
         f.write("\n평균\t{:.2f}\t{:.2f}\t{:.2f}\t{:.2f}\n".format(*mean_vals))
         f.write("표준편차\t{:.2f}\t{:.2f}\t{:.2f}\t{:.2f}\n".format(*std_vals))
-    print(f"\n✅ 결과 저장 완료: {out_path}")
+    print(f"\n 결과 저장 완료: {out_path}")
 else:
-    print("\n⚠️ 유효한 결과가 없습니다.")
+    print("\n 유효한 결과가 없습니다.")

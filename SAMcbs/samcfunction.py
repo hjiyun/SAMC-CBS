@@ -86,7 +86,7 @@ def save_results(fname, hist, mar, mary, besty, model, fsave, modsave, indx):
                 f.write("\n")
         f.write("\n")
     
-    print(f"✓ Saved: {filename}")
+    print(f"Saved: {filename}")
     
     # Save energy estimates
     filename = get_path(f"ee_part{fname}.est")
@@ -98,7 +98,7 @@ def save_results(fname, hist, mar, mary, besty, model, fsave, modsave, indx):
                    f"{hist[i, 2]:10.6f}  {hist[i, 1]:g}\n")
         f.write("\n")
     
-    print(f"✓ Saved: {filename}")
+    print(f"Saved: {filename}")
     
     # Save solution (가장 중요!)
     filename = get_path(f"ee_part{fname}.sol")
@@ -108,16 +108,16 @@ def save_results(fname, hist, mar, mary, besty, model, fsave, modsave, indx):
             f.write(f"{i+1:5d}  {besty[i]:d}  {mary[i]:.6g}\n")
         f.write("\n")
     
-    print(f"✓ Saved: {filename}")
+    print(f"Saved: {filename}")
     print(f"Sample marginal probabilities: {mary[:10]}")
     
     # 파일 존재 확인
     sol_file = get_path(f"ee_part{fname}.sol")
     if os.path.exists(sol_file):
         file_size = os.path.getsize(sol_file)
-        print(f"✓ File verified: {sol_file} ({file_size} bytes)")
+        print(f"File verified: {sol_file} ({file_size} bytes)")
     else:
-        print(f"✗ ERROR: File not created: {sol_file}")
+        print(f"ERROR: File not created: {sol_file}")
 
 def samc(fname, SCALE, energy):
     """
@@ -360,11 +360,11 @@ def samc(fname, SCALE, energy):
                 print(f"Iteration {iteration}/{warm + total_iteration}: "
                     f"acc={acceptance_rate:.3f}, best={bestvalue:.3f}, dim={dim}")
             
-            # 🔥 Warm-up 완료 시 histogram 정규화 🔥
+            # Warm-up 완료 시 histogram 정규화
             if iteration == warm:
                 print(f"\n=== Warm-up complete at iteration {warm} ===")
                 
-                # 🔥 방법 1: 최댓값을 0 근처로 정규화 🔥
+                # 방법 1: 최댓값을 0 근처로 정규화
                 max_weight = -1e100
                 for i in range(grid + 1):
                     if hist[i, 2] > 0 and hist[i, 1] > max_weight:  # 방문한 적 있는 것만
@@ -376,26 +376,26 @@ def samc(fname, SCALE, energy):
                         hist[i, 1] = hist[i, 1] - max_weight
                     print(f"Histogram normalized: max_weight was {max_weight:.3f}, now 0.0")
                 else:
-                    print("⚠️ WARNING: No histogram entries were visited during warm-up!")
+                    print("WARNING: No histogram entries were visited during warm-up!")
                     # 모든 weight를 0으로 초기화
                     for i in range(grid + 1):
                         hist[i, 1] = 0.0
                 
-                # 🔥 히스토그램 상태 출력 🔥
+                # 히스토그램 상태 출력
                 visited = np.sum(hist[:, 2] > 0)
                 print(f"Histogram status:")
                 print(f"  Visited bins: {visited}/{grid+1}")
                 print(f"  Weight range: [{np.min(hist[:, 1]):.3f}, {np.max(hist[:, 1]):.3f}]")
                 
-                # 🔥 방문하지 않은 bin이 너무 많으면 경고 🔥
+                # 방문하지 않은 bin이 너무 많으면 경고
                 if visited < (grid + 1) * 0.3:
-                    print(f"⚠️ WARNING: Only {visited}/{grid+1} bins visited during warm-up!")
+                    print(f"WARNING: Only {visited}/{grid+1} bins visited during warm-up!")
                     print(f"   Consider increasing warm-up iterations or adjusting energy range")
                         
-            # 🔥 Collect samples after warm-up 🔥
+            # Collect samples after warm-up
             if iteration > warm:
                 if wei > 50:
-                    print(f"⚠️ Warning at iter {iteration}: wei={wei:.3f} too large, capping to 50")
+                    print(f"Warning at iter {iteration}: wei={wei:.3f} too large, capping to 50")
                     wei = 50
                 elif wei < -50:
                     # 너무 작은 weight는 무시하지 말고 최소값으로 처리
@@ -407,7 +407,7 @@ def samc(fname, SCALE, energy):
                     w = 1e-20
                 
                 if not np.isfinite(w):
-                    print(f"⚠️ Warning at iter {iteration}: w is not finite, wei={wei:.3f}")
+                    print(f"Warning at iter {iteration}: w is not finite, wei={wei:.3f}")
                     w = 1e-20  # 0 대신 최소값 사용
                 
                 # 첫 샘플 디버깅
@@ -422,7 +422,7 @@ def samc(fname, SCALE, energy):
                 for j in range(DataP):
                     mar[j] += x[j] * w
                 
-                # 🔥 Model size distribution 업데이트 (범위 체크) 🔥
+                # Model size distribution 업데이트 (범위 체크)
                 if dim <= maxpredictor and dim < len(model):
                     model[dim] += w
                     if (iteration - warm) % 5000 == 0:
@@ -431,7 +431,7 @@ def samc(fname, SCALE, energy):
                             f"wei={wei:.3f}, w={w:.6e}")
                 elif dim > maxpredictor:
                     if iteration == warm + 1 or iteration % 10000 == 0:
-                        print(f"⚠️ Warning: dim={dim} exceeds maxpredictor={maxpredictor}")
+                        print(f"Warning: dim={dim} exceeds maxpredictor={maxpredictor}")
                 
                 # 중간 체크
                 if (iteration - warm) % 5000 == 0:
@@ -440,7 +440,7 @@ def samc(fname, SCALE, energy):
                     print(f"  mar[0:10]={mar[:10]}")
                     print(f"  model_size_dist[0:10]={model[:10]}")
 
-        # 🔥 최종 결과 처리 전 확인 🔥
+        # 최종 결과 처리 전 확인
         print(f"\n=== SAMC Loop Complete ===")
         print(f"Total iterations: {warm + total_iteration}")
         print(f"Samples collected: {total_iteration}")
@@ -453,11 +453,11 @@ def samc(fname, SCALE, energy):
         print(f"Raw mar (first 20): {mar[:20]}")
 
         # Process results
-        if totalweight > 1e-10:  # 🔥 더 작은 threshold 🔥
+        if totalweight > 1e-10:  # 더 작은 threshold
             print(f"\nNormalizing by totalweight={totalweight:.6f}")
             for i in range(DataP):
                 mar[i] /= totalweight
-            for i in range(min(len(model), maxpredictor + 1)):  # 🔥 범위 체크 🔥
+            for i in range(min(len(model), maxpredictor + 1)):  # 범위 체크
                 if totalweight > 0:
                     model[i] /= totalweight
             
@@ -467,7 +467,7 @@ def samc(fname, SCALE, energy):
             print(f"  Mean: {np.mean(mar):.6f}")
             print(f"Normalized mar (first 20): {mar[:20]}")
         else:
-            print("⚠️ CRITICAL WARNING: totalweight is ~0! Using fallback.")
+            print("CRITICAL WARNING: totalweight is ~0! Using fallback.")
             print(f"This means exp(wei) was always ~0")
             print(f"Check: wei values, histogram weights, SAMC move acceptance")
             # Fallback: uniform prior

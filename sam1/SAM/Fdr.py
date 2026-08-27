@@ -408,7 +408,7 @@ def FDR(fname):
 
                     # Calculate gradients exactly as C
                     if z > mu[j]:
-                        # ★★★ 수정 포인트 2: 미리 계산한 안전한 log_arg 사용 ★★★
+                        # 수정 포인트 2: 미리 계산한 안전한 log_arg 사용
                         dmu = beta[j] / alpha[j] * math.exp((beta[j] - 1.0) * math.log(log_arg))
                     else:
                         dmu = -beta[j] / alpha[j] * math.exp((beta[j] - 1.0) * math.log(log_arg))

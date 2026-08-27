@@ -273,7 +273,7 @@ def samc(fname, SCALE, energy):
             else:
                 delta = rho * stepscale / iteration
             
-            #✅ Perform SAMC move
+            # Perform SAMC move
             # wei: 이동에 따른 가중치 변화량 → 마진 확률 계산에 사용됨
             # 새로운 모델(x)로 이동하고 cost(fvalue) 업데이트
             wei = 0.0

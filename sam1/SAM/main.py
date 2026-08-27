@@ -139,12 +139,12 @@ def debug_samc_fdr_connection(parti):
     
     # 1. 파일 존재 확인
     if os.path.exists(filename):
-        print(f"✓ File exists: {filename}")
+        print(f"File exists: {filename}")
         
         # 2. 파일 내용 확인
         with open(filename, "r") as f:
             lines = f.readlines()
-            print(f"✓ File has {len(lines)} lines")
+            print(f"File has {len(lines)} lines")
             
             # 처음 5줄 출력
             print("First 5 lines:")
@@ -155,7 +155,7 @@ def debug_samc_fdr_connection(parti):
                 else:
                     print(f"  {i+1}: {line.strip()}")
     else:
-        print(f"✗ File missing: {filename}")
+        print(f"File missing: {filename}")
     
     print("=" * 50)
 
@@ -344,7 +344,7 @@ def main():
             traceback.print_exc()
             continue
         
-        # 🔥 SAMC 직후 디버깅 🔥
+        # SAMC 직후 디버깅
         debug_samc_fdr_connection(parti)
         
         # Run FDR exactly as C
@@ -354,7 +354,7 @@ def main():
             Q2 = Fdr.Q2
             print(f"FDR completed for partition {parti}")
             
-            # 🔥 FDR 결과 디버깅 🔥
+            # FDR 결과 디버깅
             if Q2 is not None:
                 print(f"Q2 statistics: min={np.min(Q2):.6f}, max={np.max(Q2):.6f}, mean={np.mean(Q2):.6f}")
                 below_threshold = np.sum(Q2 < Qpoint1)
@@ -462,7 +462,7 @@ def main():
         traceback.print_exc()
         print("Continuing with dummy results...")
     
-    # 🔥 Final SAMC 직후 디버깅 🔥
+    # Final SAMC 직후 디버깅
     debug_samc_fdr_connection(0)
     
     # Run final FDR
@@ -472,7 +472,7 @@ def main():
         Q2 = Fdr.Q2
         print("Final FDR completed")
         
-        # 🔥 Final FDR 결과 디버깅 🔥
+        # Final FDR 결과 디버깅
         if Q2 is not None:
             print(f"Final Q2 statistics: min={np.min(Q2):.6f}, max={np.max(Q2):.6f}, mean={np.mean(Q2):.6f}")
             below_threshold = np.sum(Q2 < Qpoint2)

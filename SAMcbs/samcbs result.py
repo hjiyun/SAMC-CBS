@@ -55,12 +55,12 @@ if __name__ == "__main__":
         log_path = os.path.join(RESULT_ROOT, rep_str, LOG_NAME)
 
         if not os.path.exists(log_path):
-            print(f"⚠️ {rep_str}: 로그 파일 없음 → {log_path}")
+            print(f"{rep_str}: 로그 파일 없음 → {log_path}")
             continue
 
         partition_vars = parse_final_state_from_log(log_path)
         if not partition_vars:
-            print(f"⚠️ {rep_str}: Final state 블록을 찾지 못함")
+            print(f"{rep_str}: Final state 블록을 찾지 못함")
             continue
 
         # ζ = 모든 파티션 변수들의 합집합
@@ -74,7 +74,7 @@ if __name__ == "__main__":
 
     # 평균 계산
     if not all_results:
-        print("\n⚠️ 유효한 결과가 없습니다.")
+        print("\n 유효한 결과가 없습니다.")
         raise SystemExit(0)
 
     arr = np.array([[r[1], r[2], r[3], r[4]] for r in all_results], dtype=float)
@@ -95,4 +95,4 @@ if __name__ == "__main__":
             f.write(f"{r[0]}\t{r[1]}\t{r[2]}\t{r[3]:.2f}\t{r[4]:.2f}\n")
         f.write("\n평균\t{:.2f}\t{:.2f}\t{:.2f}\t{:.2f}\n".format(*mean_vals))
         f.write("표준편차\t{:.2f}\t{:.2f}\t{:.2f}\t{:.2f}\n".format(*std_vals))
-    print(f"\n✅ 요약 결과 저장 완료: {out_path}")
+    print(f"\n 요약 결과 저장 완료: {out_path}")

@@ -19,11 +19,11 @@ def run_all_replicates():
         os.makedirs(result_dir, exist_ok=True)
 
         if not (os.path.exists(x_path) and os.path.exists(y_path)):
-            print(f"⚠️ 파일 누락: {x_path} 또는 {y_path}")
+            print(f"파일 누락: {x_path} 또는 {y_path}")
             continue
 
         print(f"\n==============================")
-        print(f"▶ [실행 시작] S1_rep{rep_str}")
+        print(f"[실행 시작] S1_rep{rep_str}")
         print(f"   X = {x_path}")
         print(f"   Y = {y_path}")
         print(f"   결과 폴더 = {result_dir}")
@@ -41,9 +41,9 @@ def run_all_replicates():
         try:
             sam_cbs7copy.main_hybrid()
         except Exception as e:
-            print(f"❌ 실행 실패 (rep={rep_str}): {e}")
+            print(f"실행 실패 (rep={rep_str}): {e}")
 
-        print(f"✅ [완료] S1_rep{rep_str} 결과 저장 완료\n")
+        print(f"[완료] S1_rep{rep_str} 결과 저장 완료\n")
 
 # ======== 실행 ========
 if __name__ == "__main__":

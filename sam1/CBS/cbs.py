@@ -185,7 +185,7 @@ class HybridCBS:
         """
         현재 γ에서 가능한 CBS move 집합을 반환.
         - add : |E|>0
-        - del : |I|>0   (✅ |I|=1도 허용)
+        - del : |I|>0   (|I|=1도 허용)
         - swap: |E|>0 and |I|>1
         """
         I = np.where(gamma == 1)[0]
@@ -309,7 +309,7 @@ class HybridCBS:
         if len(I) == 0:
             return 0.0
 
-        # ✅ |I|=1 특례
+        # |I|=1 특례
         if len(I) == 1:
             return self.phi * prob_mv * (1.0 if deleted_var == I[0] else 0.0)
 
@@ -490,7 +490,7 @@ class HybridCBS:
         if len(I) == 0:
             return gamma
 
-        # ✅ |I|=1이면 그 하나 지움
+        # |I|=1이면 그 하나 지움
         if len(I) == 1:
             gamma[I[0]] = 0
             return gamma

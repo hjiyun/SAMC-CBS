@@ -22,7 +22,7 @@ def cost(x):
     if dim == 0:
         return float('inf')
     
-    # 🔥 너무 큰 모델 즉시 reject 🔥
+    # 너무 큰 모델 즉시 reject
     if dim > min(DataNum // 3, 80):
         return float('inf')
     
@@ -35,7 +35,7 @@ def cost(x):
                 datax[i, k] = DataX[i, j]
             k += 1
     
-    # 🔥 다중공선성 체크 🔥
+    # 다중공선성 체크
     try:
         XTX = datax.T @ datax
         cond = np.linalg.cond(XTX)
@@ -46,7 +46,7 @@ def cost(x):
     
     beta = np.zeros(dim)
     
-    # 🔥 Newton-Raphson with better convergence 🔥
+    # Newton-Raphson with better convergence
     max_iter = 20
     prev_loglik = -1e100
     
@@ -61,15 +61,15 @@ def cost(x):
         # Log-likelihood
         loglik = np.sum(DataY * np.log(p) + (1 - DataY) * np.log(1 - p))
         
-        # 🔥 발산 체크 🔥
+        # 발산 체크
         if not np.isfinite(loglik):
             return float('inf')
         
-        # 🔥 수렴 체크 🔥
+        # 수렴 체크
         if iter_nr > 0 and abs(loglik - prev_loglik) < 1e-6:
             break
         
-        # 🔥 감소 체크 (gradient descent 실패) 🔥
+        # 감소 체크 (gradient descent 실패)
         if iter_nr > 0 and loglik < prev_loglik - 1.0:
             return float('inf')
         
@@ -97,7 +97,7 @@ def cost(x):
         except:
             return float('inf')
         
-        # 🔥 Step size control (더 보수적) 🔥
+        # Step size control (더 보수적)
         step = 1.0
         max_delta = np.max(np.abs(delta))
         if max_delta > 2.0:
@@ -105,7 +105,7 @@ def cost(x):
         
         beta = beta + step * delta
         
-        # 🔥 Beta 범위 체크 🔥
+        # Beta 범위 체크
         if np.max(np.abs(beta)) > 20:
             return float('inf')
     

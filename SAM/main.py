@@ -158,7 +158,7 @@ def debug_samc_fdr_connection(parti):
     
     # 1. 파일 존재 확인
     if os.path.exists(filename):
-        print(f"✓ File exists: {filename}")
+        print(f"File exists: {filename}")
         
         # 2. 파일 내용 확인
         with open(filename, "r") as f:
@@ -166,7 +166,7 @@ def debug_samc_fdr_connection(parti):
             print(f"File has {len(lines)} lines")
 
     else:
-        print(f"✗ File missing: {filename}")
+        print(f"File missing: {filename}")
     
     print("=" * 50)
 
@@ -280,7 +280,7 @@ def main(x_path=None, y_path=None):
             DataNum, LDataP = LDataX.shape
             print(f"Loaded custom data: {DataNum} samples × {LDataP} features")
         except Exception as e:
-            print(f"❌ Error loading custom data: {e}")
+            print(f"Error loading custom data: {e}")
             return
     else:
         # fallback (기존 함수 사용)
