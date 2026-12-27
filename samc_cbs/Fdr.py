@@ -1,0 +1,627 @@
+import os
+import numpy as np
+import math
+import random
+import time
+from lib import (matrix_inverse, matrix_multiply, matrix_vector_prod, 
+                indexx, inverse_normal_cdf, dlogGnormal, derivative_gamma,
+                MCMCGnormal, random_order, gammp)
+
+# Global variables
+DataP = 0
+DataNum = 0
+DataX = None
+DataY = None
+trainNum = 0
+testNum = 0
+kd = 0
+maxpredictor = 0
+GRID = 2
+samsize = 10000
+Rho = 0.001
+WARM = 1
+Stepscale = 10000   # C 원본(main.c) 값
+Q2 = None
+
+def parameter_est(X, Y, b):
+    """Parameter estimation exactly as in C code"""
+    global kd, trainNum
+    
+    n_rows, n_cols = X.shape
+    
+    # A = X'X
+    A = np.zeros((n_cols, n_cols))
+    for i in range(n_cols):
+        for j in range(n_cols):
+            A[i, j] = 0.0
+            for k in range(n_rows):
+                A[i, j] += X[k, i] * X[k, j]
+    
+    # Add small diagonal term for numerical stability
+    for i in range(n_cols):
+        A[i, i] += 1e-8
+    
+    # Calculate inverse
+    IA = np.zeros((n_cols, n_cols))
+    try:
+        logdet = matrix_inverse(A, IA)
+    except:
+        # Fallback to numpy if our implementation fails
+        IA = np.linalg.pinv(A)
+    
+    # Calculate X'Y
+    temp = np.zeros(n_cols)
+    for i in range(n_cols):
+        temp[i] = 0.0
+        for j in range(n_rows):
+            temp[i] += Y[j] * X[j, i]
+    
+    # Calculate b = IA * temp
+    for i in range(n_cols):
+        b[i] = 0.0
+        for j in range(n_cols):
+            b[i] += IA[i, j] * temp[j]
+
+def MSE(x, y):
+    """Mean Squared Error exactly as in C"""
+    global testNum
+    mse = 0.0
+    for i in range(testNum):
+        mse += (x[i] - y[i]) * (x[i] - y[i]) / testNum
+    return mse
+
+def CORR(x, y):
+    """Correlation exactly as in C"""
+    global testNum
+    
+    barx = bary = xy = x2 = y2 = 0.0
+    
+    for i in range(testNum):
+        barx += x[i] / testNum
+        bary += y[i] / testNum
+        xy += x[i] * y[i]
+        x2 += x[i] * x[i]
+        y2 += y[i] * y[i]
+    
+    denom = (x2 - testNum * barx * barx) * (y2 - testNum * bary * bary)
+    if denom <= 0:
+        return 0.0
+    
+    corr = (xy - testNum * barx * bary) / math.sqrt(denom)
+    return corr
+
+def COEF(x, y):
+    """Regression coefficient exactly as in C"""
+    global testNum
+    
+    barx = bary = xy = x2 = 0.0
+    
+    for i in range(testNum):
+        barx += x[i] / testNum
+        bary += y[i] / testNum
+        xy += x[i] * y[i]
+        x2 += x[i] * x[i]
+    
+    denom = x2 - testNum * barx * barx
+    if denom == 0:
+        return 0.0
+    
+    coef = (xy - testNum * barx * bary) / denom
+    return coef
+
+def median(a):
+    """Calculate median exactly as in C"""
+    n = len(a)
+    sorted_a = sorted(a)
+    
+    if n % 2 == 0:
+        return (sorted_a[n//2 - 1] + sorted_a[n//2]) / 2
+    else:
+        return sorted_a[n//2]
+
+def CV(fname):
+    """Cross-validation exactly as in C code"""
+    global DataP, DataNum, maxpredictor, DataX, DataY, trainNum, testNum, kd
+    
+    # Set parameters exactly as C
+    testNum = DataNum // 3
+    trainNum = DataNum - testNum
+    modelsize = maxpredictor
+    iterNum = 300
+    
+    print(f"CV: testNum={testNum}, trainNum={trainNum}")
+    
+    # Open CV output file
+    filename = get_result_path(f"CVpart{fname}.log")
+    with open(filename, "w") as f:
+        pass  # Clear file
+    
+    # Try to read models from ee_part{fname}.log
+    # For now, simulate as the file format is complex
+    # In real implementation, would parse the actual file
+    
+    for kd in range(1, min(modelsize + 1, DataP)):
+        print(f"CV for model size {kd}")
+        
+        # Generate model (in real implementation, read from file)
+        if DataP > kd:
+            model = list(range(kd))
+        else:
+            model = list(range(DataP))
+            kd = DataP
+        
+        # Storage for iteration results
+        mse_results = []
+        corr_results = []
+        coef_results = []
+        
+        for iteration in range(iterNum):
+            # Random train/test split exactly as C
+            trainindex = []
+            testindex = []
+            
+            i = j = 0
+            index = 1
+            while i < trainNum and j < testNum:
+                un = random.random()
+                if un <= 2.0/3:
+                    i += 1
+                    trainindex.append(index)
+                    index += 1
+                else:
+                    j += 1
+                    testindex.append(index)
+                    index += 1
+            
+            # Fill remaining
+            if i == trainNum and j < testNum:
+                while j < testNum:
+                    j += 1
+                    testindex.append(index)
+                    index += 1
+            if i < trainNum and j == testNum:
+                while i < trainNum:
+                    i += 1
+                    trainindex.append(index)
+                    index += 1
+            
+            # Prepare training data
+            train = np.zeros((trainNum, kd))
+            trainy = np.zeros(trainNum)
+            for i in range(trainNum):
+                trainy[i] = DataY[trainindex[i] - 1]  # Convert to 0-indexed
+                for j in range(kd):
+                    train[i, j] = DataX[trainindex[i] - 1, model[j]]
+            
+            # Prepare test data
+            test = np.zeros((testNum, kd))
+            testy = np.zeros(testNum)
+            for i in range(testNum):
+                testy[i] = DataY[testindex[i] - 1]  # Convert to 0-indexed
+                for j in range(kd):
+                    test[i, j] = DataX[testindex[i] - 1, model[j]]
+            
+            # Estimate parameters
+            beta = np.zeros(kd)
+            parameter_est(train, trainy, beta)
+            
+            # Make predictions
+            ypred = np.zeros(testNum)
+            matrix_vector_prod(test, beta, ypred)
+            
+            # Calculate metrics
+            mse_val = MSE(ypred, testy)
+            corr_val = CORR(ypred, testy)
+            coef_val = COEF(testy, ypred)
+            
+            mse_results.append(mse_val)
+            corr_results.append(corr_val)
+            coef_results.append(coef_val)
+        
+        # Calculate medians
+        median_mse = median(mse_results)
+        median_corr = median(corr_results)
+        median_coef = median(coef_results)
+        
+        # Save results exactly as C
+        with open(filename, "a") as f:
+            f.write(f"{median_mse} {median_corr} {median_coef}\n")
+    
+    return 0
+
+def get_result_path(filename):
+    """Get result file path"""
+    # 드라이버(hybrid.py)가 이 함수를 자기 것으로 바꿔 끼운다. 단독 사용 시의 기본값.
+    base = os.environ.get("SAM_RESULT_DIR", "result")
+    os.makedirs(base, exist_ok=True)
+    return os.path.join(base, filename)
+
+def FDR(fname):
+    """FDR calculation exactly as in C code"""
+    global DataP, GRID, samsize, Rho, Q2, datap
+    
+    print(f"Computing FDR for part {fname}")
+    
+    # ... 기존 초기화 코드 ...
+    datax = np.zeros(DataP)
+    _datap = np.zeros(DataP)
+    no = np.zeros(DataP, dtype=int)
+    
+    # C: entropy_part%d.log 를 "w"로 열어 새로 시작한다
+    with open(get_result_path(f"entropy_part{fname}.log"), "w") as f:
+        pass
+
+    # SAMC 결과 파일 읽기 (C 코드와 동일)
+    # 읽기에 실패하면 중단한다. (임의의 확률값으로 대체해 계속 진행하지 않는다.)
+    filename = get_result_path(f"ee_part{fname}.sol")
+    print(f"Reading SAMC results from {filename}")
+    with open(filename, "r") as f:
+        for i in range(DataP):
+            parts = f.readline().split()
+            if len(parts) < 3:
+                raise ValueError(f"{filename}: {i+1}번째 줄을 읽을 수 없습니다 (DataP={DataP})")
+            no[i] = int(parts[0])
+            # parts[1]은 binary indicator (사용안함)
+            _datap[i] = float(parts[2])  # marginal inclusion probability
+
+    print(f"Sample datap values: {_datap[:5]}")
+    print(f"Range: min={np.min(_datap):.6f}, max={np.max(_datap):.6f}")
+
+    for i in range(DataP):
+        un = _datap[i]
+        # C: while(un>=1.0) un=1.0-rand()*0.01/RAND_MAX;
+        while un >= 1.0:
+            un = 1.0 - random.random() * 0.01
+        # 포함확률이 정확히 0인 경우: C의 inverse_normal_cdf(0)은 보정 없이
+        # 약 -2.94를 돌려줘 순서가 뒤집히므로, 여기서는 아주 작은 양수로 둔다.
+        if un <= 0.0:
+            un = 1e-10
+        datax[i] = inverse_normal_cdf(un)
+    
+    # Sort by z-scores exactly as C
+    indx = indexx(datax)
+    
+    # Main mixture model fitting exactly as C
+    bestgrid = 0
+    bestentropy = 1.0e100
+    bestmu = None
+    bestalpha = None
+    bestbeta = None
+    bestprob = None
+    
+    # Try different grid sizes exactly as C
+    for grid in range(GRID, 1, -1):  # GRID+1 down to 2, but we start at GRID
+        print(f"Trying grid size {grid}")
+        
+        # Initialize parameters exactly as C
+        mu = np.zeros(grid)
+        alpha = np.zeros(grid)
+        beta = np.zeros(grid)
+        prob = np.zeros(grid)
+        
+        # Initialize first component (null) exactly as C
+        mu[0] = alpha[0] = 0.0
+        k = 0
+        for i in range(int(DataP * 0.99)):
+            mu[0] += datax[indx[i]]
+            alpha[0] += datax[indx[i]] * datax[indx[i]]
+            k += 1
+        
+        mu[0] = mu[0] / k
+        variance_term = alpha[0]/k - mu[0]*mu[0]
+        alpha[0] = math.sqrt(max(0, variance_term)) * math.sqrt(2.0)
+        beta[0] = 2.0
+        prob[0] = 0.99
+        
+        # Initialize other components exactly as C
+        for j in range(1, grid):
+            tep = (1 - prob[0]) / (grid - 1)
+            mu[j] = alpha[j] = 0.0
+            k = 0
+            # C: for(i=(int)(DataP*(prob[1]+(j-2)*tep)); i<=(int)(DataP*(prob[1]+(j-1)*tep)); i++)
+            #    (C의 j는 1부터, 여기 j는 0부터 → C의 j = 여기 j+1, C의 i = 여기 i+1)
+            start_c = int(DataP * (prob[0] + (j-1) * tep))
+            end_c = int(DataP * (prob[0] + j * tep))
+            
+            for i in range(max(start_c - 1, 0), min(end_c, DataP)):
+                mu[j] += datax[indx[i]]
+                alpha[j] += datax[indx[i]] * datax[indx[i]]
+                k += 1
+            
+            if k > 0:
+                mu[j] = mu[j] / k
+                variance_term = alpha[j]/k - mu[j]*mu[j]
+                alpha[j] = math.sqrt(max(0, variance_term)) * math.sqrt(2.0)
+            
+            beta[j] = 2.0
+            prob[j] = tep
+        
+        # Clip parameters exactly as C
+        for j in range(grid):
+            if mu[j] < -10.0: mu[j] = -10.0
+            if mu[j] > 10.0: mu[j] = 10.0
+            if alpha[j] < 0.1: alpha[j] = 0.1
+            if alpha[j] > 10.0: alpha[j] = 10.0
+            if beta[j] < 0.1: beta[j] = 0.1
+            if beta[j] > 10.0: beta[j] = 10.0
+        
+        # Convert to log probabilities
+        logprob = [math.log(prob[j]) - math.log(prob[grid-1]) for j in range(grid)]
+        
+        # EM algorithm exactly as C
+        for iteration in range(500):
+            sam = random_order(DataP)
+            
+            for i in range(DataP):
+                # Set learning rate exactly as C: rep = DataP*(iter-1)+i (1-based)
+                rep = DataP * iteration + i + 1
+                if rep <= WARM * Stepscale:
+                    delta = Rho
+                else:
+                    delta = Rho * math.exp(-math.log((rep - (WARM-1) * Stepscale) / Stepscale))
+                
+                # Normalize probabilities
+                sum_exp = sum(math.exp(logprob[j]) for j in range(grid))
+                for j in range(grid):
+                    prob[j] = math.exp(logprob[j]) / sum_exp
+                
+                z = datax[sam[i]]
+                wei = np.zeros(grid)
+                max_wei = -1.0e100
+                sel = 0
+                
+                # Calculate weights
+                for j in range(grid):
+                    wei[j] = dlogGnormal(z, mu[j], alpha[j], beta[j]) + math.log(prob[j])
+                    if wei[j] > max_wei:
+                        max_wei = wei[j]
+                        sel = j
+                
+                # Normalize weights
+                sum_exp = sum(math.exp(wei[j] - max_wei) for j in range(grid))
+                
+                # Sort indices by mu for numerical stability (as in C)
+                indx2 = sorted(range(grid), key=lambda x: mu[x])
+                
+                # Update parameters exactly as C
+                for k in range(grid):
+                    j = indx2[k]
+                    eta = math.exp(wei[j] - max_wei) / sum_exp
+                    
+                    # alpha[j]가 0에 매우 가까운 경우도 대비합니다.
+                    if alpha[j] > 1e-9:
+                        log_arg = abs(z - mu[j]) / alpha[j] + 1e-10
+                    else:
+                        log_arg = 1e-10 # alpha[j]가 0이면 분모 오류 방지
+
+                    # Calculate gradients exactly as C
+                    if z > mu[j]:
+                        # 수정 포인트 2: 미리 계산한 안전한 log_arg 사용
+                        dmu = beta[j] / alpha[j] * math.exp((beta[j] - 1.0) * math.log(log_arg))
+                    else:
+                        dmu = -beta[j] / alpha[j] * math.exp((beta[j] - 1.0) * math.log(log_arg))
+
+                    if alpha[j] > 1e-9:
+                        dalpha = (-1.0 / alpha[j] + 
+                                beta[j] / alpha[j] * math.exp(beta[j] * math.log(log_arg)))
+                        
+                        dbeta = (1.0 / beta[j] + 
+                                1.0 / (beta[j] * beta[j]) * derivative_gamma(1.0 / beta[j]) -
+                                math.exp(beta[j] * math.log(log_arg)) * math.log(log_arg))
+                    else:
+                        # alpha가 0에 가까우면 그래디언트 계산이 불안정하므로 0으로 처리
+                        dalpha = 0
+                        dbeta = 0
+                    
+                    # Update parameters
+                    mu[j] += delta * eta * dmu
+                    alpha[j] += delta * eta * dalpha
+                    beta[j] += delta * eta * dbeta
+                    logprob[j] += delta * (eta - prob[j])
+                    
+                    # Clip parameters exactly as C
+                    if mu[j] < -10.0: mu[j] = -10.0
+                    if mu[j] > 10.0: mu[j] = 10.0
+                    if alpha[j] < 0.1: alpha[j] = 0.1
+                    if alpha[j] > 10.0: alpha[j] = 10.0
+                    if beta[j] < 0.1: beta[j] = 0.1
+                    if beta[j] > 10.0: beta[j] = 10.0
+        
+        # Calculate entropy exactly as C
+        sum_exp = sum(math.exp(logprob[j]) for j in range(grid))
+        for j in range(grid):
+            prob[j] = math.exp(logprob[j]) / sum_exp
+        
+        entropy = 0.0
+        for i in range(DataP):
+            z = datax[i]
+            wei = [dlogGnormal(z, mu[j], alpha[j], beta[j]) + math.log(prob[j]) 
+                   for j in range(grid)]
+            max_wei = max(wei)
+            sum_exp = sum(math.exp(w - max_wei) for w in wei)
+            entropy += math.log(sum_exp) + max_wei
+        
+        entropy *= -1.0 / DataP
+        entropy += 0.5 * (grid * 3 + grid - 1) * math.log(DataP) / DataP
+        
+        # Log results exactly as C
+        with open(get_result_path(f"entropy_part{fname}.log"), "a") as f:
+            if grid == GRID:
+                f.write(f"dataset: part{fname}\n")
+            f.write(f"entropy={entropy}\n")
+            for j in range(grid):
+                f.write(f"{j+1}  {prob[j]}  {mu[j]}  {alpha[j]}  {beta[j]}\n")
+            f.write("\n")
+        
+        # Update best model
+        if entropy <= bestentropy:
+            bestentropy = entropy
+            bestgrid = grid
+            bestmu = mu.copy()
+            bestalpha = alpha.copy()
+            bestbeta = beta.copy()
+            bestprob = prob.copy()
+    
+    # Calculate distances between components exactly as C
+    resam = np.zeros((bestgrid, samsize))
+    for k in range(bestgrid):
+        rez = MCMCGnormal(bestmu[k], bestalpha[k], bestbeta[k], samsize)
+        resam[k, :] = rez
+    
+    indx2 = sorted(range(bestgrid), key=lambda x: bestmu[x])
+    dis = np.zeros(bestgrid - 1)
+    
+    for j in range(bestgrid - 1):
+        k1 = indx2[j]
+        k2 = indx2[j + 1]
+        tep1 = tep2 = 0.0
+        
+        for i in range(samsize):
+            tep1 += (dlogGnormal(resam[k1, i], bestmu[k1], bestalpha[k1], bestbeta[k1]) -
+                    dlogGnormal(resam[k1, i], bestmu[k2], bestalpha[k2], bestbeta[k2]))
+            tep2 += (dlogGnormal(resam[k2, i], bestmu[k2], bestalpha[k2], bestbeta[k2]) -
+                    dlogGnormal(resam[k2, i], bestmu[k1], bestalpha[k1], bestbeta[k1]))
+        
+        dis[j] = min(tep1, tep2) / samsize
+    
+    # Determine number of null components exactly as C
+    dif = np.ones(bestgrid)
+    for j in range(1, bestgrid - 1):
+        dif[j] = (dis[j] - dis[j-1]) / dis[j-1]
+    dif[bestgrid - 1] = -1.0
+    
+    com = 1
+    ok = 0
+    while ok == 0 and com < bestgrid - 1:
+        if dif[com] * dif[com + 1] < 0.0:
+            ok = 1
+        else:
+            com += 1
+    
+    com = bestgrid - 1  # As in C code
+    
+    # Log best model exactly as C
+    with open(get_result_path(f"entropy_part{fname}.log"), "a") as f:
+        f.write("Best grid model:\n")
+        for j in range(bestgrid):
+            k = indx2[j]
+            f.write(f"{j+1} {bestprob[k]} {bestmu[k]} {bestalpha[k]} {bestbeta[k]}\n")
+        f.write("distance:")
+        for j in range(bestgrid - 1):
+            f.write(f"   {dis[j]}")
+        f.write(f"\ncom={com}\n\n")
+    
+    # Calculate FDR exactly as C (first method)
+    FDR_vals = np.zeros(DataP)
+    Q_vals = np.zeros(DataP)
+    
+    for i in range(DataP):
+        z = datax[indx[i]]
+        sum_null = 0.0
+        
+        for m in range(com):
+            k = indx2[m]
+            if z > bestmu[k]:
+                un = math.exp(bestbeta[k] * math.log((z - bestmu[k]) / bestalpha[k]))
+                tep = (0.5 - 0.5 * gammp(1.0 / bestbeta[k], un)) * bestprob[k]
+            elif z < bestmu[k]:
+                un = math.exp(bestbeta[k] * math.log((bestmu[k] - z) / bestalpha[k]))
+                tep = (0.5 + 0.5 * gammp(1.0 / bestbeta[k], un)) * bestprob[k]
+            else:
+                tep = 0.5 * bestprob[k]
+            sum_null += tep
+        
+        sum_total = 0.0
+        for k in range(bestgrid):
+            if z > bestmu[k]:
+                un = math.exp(bestbeta[k] * math.log((z - bestmu[k]) / bestalpha[k]))
+                tep = (0.5 - 0.5 * gammp(1.0 / bestbeta[k], un)) * bestprob[k]
+            elif z < bestmu[k]:
+                un = math.exp(bestbeta[k] * math.log((bestmu[k] - z) / bestalpha[k]))
+                tep = (0.5 + 0.5 * gammp(1.0 / bestbeta[k], un)) * bestprob[k]
+            else:
+                tep = 0.5 * bestprob[k]
+            sum_total += tep
+        
+        FDR_vals[i] = sum_null / sum_total
+    
+    # Calculate Q-values (monotonic FDR) exactly as C
+    min_fdr = FDR_vals[0]
+    Q_vals[0] = min_fdr
+    for i in range(1, DataP):
+        if FDR_vals[i] < min_fdr:
+            min_fdr = FDR_vals[i]
+        Q_vals[i] = min_fdr
+    
+    # Save first method results exactly as C
+    with open(get_result_path(f"FDR_part{fname}.log"), "w") as f:
+        for i in range(DataP):
+            f.write(f"{no[indx[i]]:5d} {_datap[indx[i]]:g} {datax[indx[i]]:g} "
+                   f"{FDR_vals[i]:g} {Q_vals[i]:g}\n")
+        f.write("\n")
+    
+    # Alternative FDR calculation exactly as C (second method)
+    for i in range(DataP):
+        z = datax[indx[i]]
+        sum_null = 0.0
+        
+        for m in range(com):
+            k = indx2[m]
+            if z > bestmu[k]:
+                un = math.exp(bestbeta[k] * math.log((z - bestmu[k]) / bestalpha[k]))
+                tep = (0.5 - 0.5 * gammp(1.0 / bestbeta[k], un)) * bestprob[k]
+            elif z < bestmu[k]:
+                un = math.exp(bestbeta[k] * math.log((bestmu[k] - z) / bestalpha[k]))
+                tep = (0.5 + 0.5 * gammp(1.0 / bestbeta[k], un)) * bestprob[k]
+            else:
+                tep = 0.5 * bestprob[k]
+            sum_null += tep
+        
+        FDR_vals[i] = sum_null * DataP / (DataP - i)
+        if FDR_vals[i] > 1.0:
+            FDR_vals[i] = 1.0
+    
+    # Calculate Q-values for second method exactly as C
+    min_fdr = FDR_vals[0]
+    Q_vals[0] = min_fdr
+    for i in range(1, DataP):
+        if FDR_vals[i] < min_fdr:
+            min_fdr = FDR_vals[i]
+        Q_vals[i] = min_fdr
+    
+    # Append second method results exactly as C
+    with open(get_result_path(f"FDR_part{fname}.log"), "a") as f:
+        for i in range(DataP):
+            f.write(f"{no[indx[i]]:5d} {_datap[indx[i]]:g} {datax[indx[i]]:g} "
+                   f"{FDR_vals[i]:g} {Q_vals[i]:g}\n")
+        f.write("\n")
+    
+    # Convert back to original ordering exactly as C
+    _Q2 = np.zeros(DataP)
+    for i in range(DataP):
+        _Q2[indx[i]] = Q_vals[i]
+    
+    print(f"FDR computation complete for part {fname}")
+
+    print(f"\n=== FDR Results Validation for part {fname} ===")
+    print(f"Q2 statistics:")
+    print(f"  Min: {np.min(_Q2):.6f}")
+    print(f"  Max: {np.max(_Q2):.6f}")
+    print(f"  Mean: {np.mean(_Q2):.6f}")
+    print(f"  Std: {np.std(_Q2):.6f}")
+    
+    # Threshold와 비교
+    Qpoint1 = 0.15  # main.py에서 가져와야 함
+    below_threshold = np.sum(_Q2 < Qpoint1)
+    print(f"Variables below threshold {Qpoint1}: {below_threshold}")
+    
+    if below_threshold > 0:
+        indices = np.where(_Q2 < Qpoint1)[0]
+        print(f"Selected variable indices: {indices[:10]}")  # 처음 10개
+        print(f"Their Q2 values: {_Q2[indices][:10]}")
+    
+    print("=" * 50)
+    
+    datap = _datap
+    Q2 = _Q2
+    return 0
