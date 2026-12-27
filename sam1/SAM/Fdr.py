@@ -19,7 +19,7 @@ GRID = 2
 samsize = 10000
 Rho = 0.001
 WARM = 1
-Stepscale = 50
+Stepscale = 10000   # C 원본(main.c) 값
 Q2 = None
 
 def parameter_est(X, Y, b):
@@ -243,54 +243,36 @@ def FDR(fname):
     _datap = np.zeros(DataP)
     no = np.zeros(DataP, dtype=int)
     
+    # C: entropy_part%d.log 를 "w"로 열어 새로 시작한다
+    with open(get_result_path(f"entropy_part{fname}.log"), "w") as f:
+        pass
+
     # SAMC 결과 파일 읽기 (C 코드와 동일)
-    success = False
-    try:
-        filename = get_result_path(f"ee_part{fname}.sol")
-        print(f"Reading SAMC results from {filename}")
-        
-        with open(filename, "r") as f:
-            for i in range(DataP):
-                line = f.readline().strip()
-                if line:
-                    parts = line.split()
-                    if len(parts) >= 3:
-                        no[i] = int(parts[0])
-                        # parts[1]은 binary indicator (사용안함)
-                        _datap[i] = float(parts[2])  # marginal inclusion probability
-                    else:
-                        raise ValueError(f"Invalid line format: {line}")
-                else:
-                    raise ValueError(f"Not enough lines in file")
-        
-        success = True
-        print(f"Sample datap values: {_datap[:5]}")
-        print(f"Range: min={np.min(_datap):.6f}, max={np.max(_datap):.6f}")
-        
-    except Exception as e:
-        print(f"Error reading {filename}: {e}")
-        print("Using fallback: uniform random probabilities")
-        # 실패시에만 더미 데이터 사용
+    # 읽기에 실패하면 중단한다. (임의의 확률값으로 대체해 계속 진행하지 않는다.)
+    filename = get_result_path(f"ee_part{fname}.sol")
+    print(f"Reading SAMC results from {filename}")
+    with open(filename, "r") as f:
         for i in range(DataP):
-            no[i] = i + 1
-            _datap[i] = np.random.random() * 0.3 + 0.1  # 0.1~0.4 범위
-    
-    # 확률값 검증 및 수정
+            parts = f.readline().split()
+            if len(parts) < 3:
+                raise ValueError(f"{filename}: {i+1}번째 줄을 읽을 수 없습니다 (DataP={DataP})")
+            no[i] = int(parts[0])
+            # parts[1]은 binary indicator (사용안함)
+            _datap[i] = float(parts[2])  # marginal inclusion probability
+
+    print(f"Sample datap values: {_datap[:5]}")
+    print(f"Range: min={np.min(_datap):.6f}, max={np.max(_datap):.6f}")
+
     for i in range(DataP):
-        # 유효한 확률 범위로 제한
-        if _datap[i] <= 0.0:
-            _datap[i] = 1e-10
-        elif _datap[i] >= 1.0:
-            _datap[i] = 1.0 - 1e-10
-        
-        try:
-            datax[i] = inverse_normal_cdf(_datap[i])
-        except:
-            # If inverse_normal_cdf fails, use a safe fallback
-            if _datap[i] < 0.5:
-                datax[i] = -2.0  # Negative z-score
-            else:
-                datax[i] = 2.0   # Positive z-score
+        un = _datap[i]
+        # C: while(un>=1.0) un=1.0-rand()*0.01/RAND_MAX;
+        while un >= 1.0:
+            un = 1.0 - random.random() * 0.01
+        # 포함확률이 정확히 0인 경우: C의 inverse_normal_cdf(0)은 보정 없이
+        # 약 -2.94를 돌려줘 순서가 뒤집히므로, 여기서는 아주 작은 양수로 둔다.
+        if un <= 0.0:
+            un = 1e-10
+        datax[i] = inverse_normal_cdf(un)
     
     # Sort by z-scores exactly as C
     indx = indexx(datax)
@@ -332,10 +314,12 @@ def FDR(fname):
             tep = (1 - prob[0]) / (grid - 1)
             mu[j] = alpha[j] = 0.0
             k = 0
-            start_idx = int(DataP * (prob[0] + (j-2) * tep))
-            end_idx = int(DataP * (prob[0] + (j-1) * tep))
+            # C: for(i=(int)(DataP*(prob[1]+(j-2)*tep)); i<=(int)(DataP*(prob[1]+(j-1)*tep)); i++)
+            #    (C의 j는 1부터, 여기 j는 0부터 → C의 j = 여기 j+1, C의 i = 여기 i+1)
+            start_c = int(DataP * (prob[0] + (j-1) * tep))
+            end_c = int(DataP * (prob[0] + j * tep))
             
-            for i in range(start_idx, min(end_idx, DataP)):
+            for i in range(max(start_c - 1, 0), min(end_c, DataP)):
                 mu[j] += datax[indx[i]]
                 alpha[j] += datax[indx[i]] * datax[indx[i]]
                 k += 1
@@ -364,14 +348,14 @@ def FDR(fname):
         for iteration in range(500):
             sam = random_order(DataP)
             
-            # Set learning rate exactly as C
-            rep = DataP * iteration + 1
-            if rep <= WARM * Stepscale:
-                delta = Rho
-            else:
-                delta = Rho * math.exp(-math.log((rep - (WARM-1) * Stepscale) / Stepscale))
-            
             for i in range(DataP):
+                # Set learning rate exactly as C: rep = DataP*(iter-1)+i (1-based)
+                rep = DataP * iteration + i + 1
+                if rep <= WARM * Stepscale:
+                    delta = Rho
+                else:
+                    delta = Rho * math.exp(-math.log((rep - (WARM-1) * Stepscale) / Stepscale))
+                
                 # Normalize probabilities
                 sum_exp = sum(math.exp(logprob[j]) for j in range(grid))
                 for j in range(grid):

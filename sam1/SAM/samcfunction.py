@@ -34,8 +34,44 @@ lowE = 0
 maxE = 0
 scale = 1.0
 rho = 1.0
+besty = None   # samc() 실행 후: 원래 변수 순서로 되돌린 최적 모형 (C의 besty)
+
+
+def _sync_shared_state():
+    """C 원본의 static 전역은 모든 .c 파일이 하나를 공유한다.
+    Python에서는 모듈마다 사본이 따로 생기므로, samc()가 만든 배열과 값을
+    metmove2 / metropini2 에 직접 걸어 준다."""
+    for m in (metmove2, metropini2):
+        m.DataP = DataP
+        m.maxpredictor = maxpredictor
+        m.bestx = bestx
+        m.bestvalue = bestvalue
+        m.cor = cor
+    metmove2.maxvar = maxvar
+    metmove2.modsave = modsave
+    metmove2.fsave = fsave
+    metmove2.refden = refden
+    metmove2.sze = sze
+    metmove2.lowE = lowE
+    metmove2.maxE = maxE
+    metmove2.scale = scale
+    metmove2.accept_loc = accept_loc
+    metmove2.total_loc = total_loc
+
 
 def samc(fname, SCALE, energy):
+    """samc() 본체를 부르고, 끝나면 cost 모듈의 DataX를 원래대로 돌려놓는다.
+
+    C 원본은 전역 DataX의 열을 정렬된 순서로 덮어쓴다. 여기서는 호출한 쪽의
+    행렬을 건드리지 않도록 정렬된 사본을 cost 모듈에만 걸었다가 되돌린다."""
+    orig_cost_X = cost_mod.DataX
+    try:
+        return _samc_impl(fname, SCALE, energy)
+    finally:
+        cost_mod.DataX = orig_cost_X
+
+
+def _samc_impl(fname, SCALE, energy):
     """
     Main SAMC function
     Corresponds to samc() in samcfunction.c
@@ -50,7 +86,7 @@ def samc(fname, SCALE, energy):
     """
     global DataP, DataNum, DataX, DataY, stepscale, total_iteration, warm, savestep
     global maxpredictor, maxvar, vn, bestx, bestvalue, modsave, fsave, refden
-    global accept_loc, total_loc, cor, sze, lowE, maxE, scale, rho
+    global accept_loc, total_loc, cor, sze, lowE, maxE, scale, rho, besty
     
     print(f"Starting SAMC for part {fname}")
     
@@ -140,33 +176,23 @@ def samc(fname, SCALE, energy):
     print(f"Energy bounds: lowE = {lowE:.3f}, maxE = {maxE:.3f}")
     print(f"Min energy: {min_energy:.3f}, Max energy: {max_energy:.3f}")
     
-    # temp_pw = [-pw[i] for i in range(DataP)] (정렬 위해 부호 반전)
-    temp_pw = [-pw[i] for i in range(DataP)]
-    indx = indexx(temp_pw)
+    # C: indexx(DataP, pw, indx)  — pw(음수)를 오름차순으로, 즉 cor가 큰 변수부터
+    indx = indexx([pw[i] for i in range(DataP)])
     
     # 정렬된 순서대로 correlation 점수를 저장
     for j in range(DataP):
         cor[j] = -1.0 * pw[indx[j]]
     
-    # Rearrange data matrix according to sorted order
-    DataZ = np.zeros((DataNum, DataP))
-    for j in range(DataP):
-        for i in range(DataNum):
-            DataZ[i, j] = DataX[i, indx[j]]
-    
-    # Update DataX with sorted data
-    DataX[:, :] = DataZ
+    # C: DataZ[i][j] = DataX[i][indx[j]] 후 DataX 를 DataZ 로 덮어쓴다.
+    # 여기서는 정렬된 사본을 cost 모듈에 걸어 둔다 (끝나면 samc()가 되돌림).
+    # 이후 x[j] 는 "정렬된 j번째 열"을 뜻하고, cost 도 같은 순서의 행렬을 읽는다.
+    DataZ = np.ascontiguousarray(np.asarray(DataX)[:, indx])
+    cost_mod.DataX = DataZ
     
     print(f"Correlation weights calculated and data sorted")
     
-    # Update global variables in other modules with calculated values
-    metropini2.cor = cor
-    metmove2.cor = cor
-    metmove2.refden = refden
-    metmove2.sze = sze
-    metmove2.lowE = lowE
-    metmove2.maxE = maxE
-    metmove2.scale = scale
+    # samc()가 만든 배열·값을 다른 모듈과 공유 (C의 static 전역)
+    _sync_shared_state()
     
     # Main SAMC loop
     for Repeat in range(1):  # Original had option for multiple repeats
@@ -214,6 +240,10 @@ def samc(fname, SCALE, energy):
         
         bestvalue = fvalue
         bestx[:] = x
+        # 워밍업에서 바뀐 lowE / maxE / bestvalue 를 metmove2 와 맞춘다
+        metmove2.lowE = lowE
+        metmove2.maxE = maxE
+        metmove2.bestvalue = bestvalue
         
         print(f"After warm-up: best cost = {bestvalue:.3f}")
         
@@ -228,6 +258,7 @@ def samc(fname, SCALE, energy):
         totalweight = 0.0
         delta = 0.0
         accept_loc = total_loc = 0.1
+        metmove2.accept_loc = metmove2.total_loc = 0.1
         mar.fill(0.0)
         model.fill(0.0)
         
@@ -241,33 +272,8 @@ def samc(fname, SCALE, energy):
         
         # Main SAMC iterations
         for iteration in range(1, warm + total_iteration + 1):
-            # Check for energy bound warnings
-            if iteration == 1 or bestvalue < lowE:
-                if bestvalue < lowE:
-                    print(f"Warning: adjusting lowE from {lowE:.3f} to {bestvalue - 20/SCALE:.3f}")
-                    lowE = bestvalue - math.floor(20.0 / SCALE)
-                    maxE = lowE + energy
-                    
-                    # Reinitialize histogram
-                    for i in range(grid + 1):
-                        hist[i, 0] = lowE + i / SCALE
-                        hist[i, 1] = 0.0
-                        hist[i, 2] = 0.0
-                        hist[i, 3] = 0.0
-                    
-                    # Reset reference density
-                    sum_ref = 0.0
-                    for i in range(grid + 1):
-                        refden[i] = 1.0
-                        sum_ref += refden[i]
-                    for i in range(grid + 1):
-                        refden[i] /= sum_ref
-                    
-                    totalweight = 0.0
-                    accept_loc = total_loc = 0.1
-                    mar.fill(0.0)
-                    model.fill(0.0)
-            
+            # (C 원본에서 lowE 재조정(WARN) 블록은 주석 처리되어 있다.
+            #  히스토그램 초기화는 루프 진입 전에 한 번만 한다.)
             # Set learning rate
             if iteration <= stepscale:
                 delta = rho
@@ -279,6 +285,10 @@ def samc(fname, SCALE, energy):
             # 새로운 모델(x)로 이동하고 cost(fvalue) 업데이트
             wei = 0.0
             x, fvalue, dim, wei = metmove2.metmove(x, fvalue, hist, delta, wei, dim)
+            # metmove 가 갱신한 값을 되읽는다 (C에서는 같은 전역)
+            bestvalue = metmove2.bestvalue
+            accept_loc = metmove2.accept_loc
+            total_loc = metmove2.total_loc
             
             # Progress reporting
             # 마진 확률(mar): 각 변수가 선택된 빈도 × 가중치

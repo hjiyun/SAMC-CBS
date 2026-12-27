@@ -46,6 +46,10 @@ lambda_param = 0.05
 a = b = 1
 vn = 0
 
+# SAMC 에너지 범위 (원본 C main.c 값: 파티션 단계 100, 최종 단계 400; 구간 폭 1/scale = 1)
+ENERGY_RANGE_STAGE1 = 100
+ENERGY_RANGE_STAGE2 = 400
+
 # FDR
 WARM = 1
 samsize = 10000
@@ -221,50 +225,18 @@ def main_hybrid():
                     if init_loc.size > maxvar: init_loc = init_loc[:maxvar]
                 bestx, cor, modsave, fsave, accept_loc, total_loc, bestvalue = _mask_from_loc(init_loc, DataP), np.zeros(DataP), np.zeros((maxvar + 1, DataP), dtype=int), np.full(maxvar + 1, 1e200), 0.0, 0.0, 1e200
                 
-                Xg = sam_X
-                y = DataY
-                N = Xg.shape[0]
-                Ptot = Xg.shape[1]
-                G = Xg.T @ Xg
-                g = Xg.T @ y
-                yty = float(y @ y)
-
-                import cost as _cost_mod
-                _orig_cost_fn = _cost_mod.cost
-                def _fast_cost(mask):
-                    m=np.asarray(mask,dtype=int);idx=np.flatnonzero(m);dim=idx.size;
-                    if dim==0:return float('inf');
-                    lam=float(_cost_mod.lambda_param);a=float(_cost_mod.a);b=float(_cost_mod.b);vn0=float(_cost_mod.vn);
-                    Gss=G[np.ix_(idx,idx)];Gss=0.5*(Gss+Gss.T);temp=g[idx];lamA=lam/(N+1.0);lamB=lam;
-                    jitter=1e-10;tries=0;
-                    while True:
-                        A=Gss.copy();B=Gss.copy();d=np.arange(dim);A[d,d]+=lamA+jitter;B[d,d]+=lamB+jitter;
-                        try:
-                            LA=np.linalg.cholesky(A);logdet1=2.0*float(np.sum(np.log(np.diag(LA))));z=np.linalg.solve(LA.T,np.linalg.solve(LA,temp));
-                            LB=np.linalg.cholesky(B);logdet2=2.0*float(np.sum(np.log(np.diag(LB))));break;
-                        except np.linalg.LinAlgError:
-                            tries+=1;
-                            if tries>6:sA,logdet1=np.linalg.slogdet(A);sB,logdet2=np.linalg.slogdet(B);
-                            if sA<=0 or sB<=0:return float('inf');
-                            z=np.linalg.solve(A,temp);break;
-                            jitter*=10.0;
-                    quad=float(temp@z);sigma2=yty-(N/(N+1.0))*quad;
-                    if not np.isfinite(sigma2)or sigma2<=0:sigma2=1e-12;
-                    nlogp=((N*0.5+a)*np.log(sigma2+2.0*b)+dim*0.5*np.log(1.0+N)+0.5*(logdet1-logdet2));
-                    nlogp-=dim*np.log(vn0)+(Ptot-dim)*np.log(1.0-vn0);
-                    return float(nlogp);
-                _cost_mod.cost=_fast_cost
-                try:
-                    initialize_all_globals();
-                    with suppress_stdout(): samcfunction.samc(parti, 1.0, 5); Fdr.FDR(parti);
-                finally:
-                    if _orig_cost_fn is None:
-                        try: delattr(_cost_mod, "cost")
-                        except Exception: pass
-                    else: _cost_mod.cost = _orig_cost_fn
+                # 비용함수는 cost 모듈의 구현을 그대로 쓴다. (예전에는 여기서 Gram 행렬을
+                # 미리 계산한 _fast_cost 로 바꿔 끼웠는데, samc()가 열을 정렬한 뒤에는
+                # 그 행렬과 순서가 어긋나 포함확률이 다른 변수에 붙었다.)
+                initialize_all_globals()
+                with suppress_stdout():
+                    samcfunction.samc(parti, 1.0, ENERGY_RANGE_STAGE1)
+                    Fdr.FDR(parti)
                 pips, q2, selected_loc = (np.asarray(Fdr.datap)[1:] if getattr(Fdr, "datap", None) is not None else None), (np.asarray(Fdr.Q2)[1:] if getattr(Fdr, "Q2", None) is not None else None), np.array([], dtype=int)
-                if isinstance(bestx, np.ndarray) and bestx.shape[0] == DataP:
-                    mask_no_intercept = (bestx[1:] != 0)
+                # 최적 모형은 원래 변수 순서로 되돌린 besty 를 쓴다 (bestx 는 정렬된 순서)
+                best_orig = getattr(samcfunction, "besty", None)
+                if isinstance(best_orig, np.ndarray) and best_orig.shape[0] == DataP:
+                    mask_no_intercept = (best_orig[1:] != 0)
                     if np.any(mask_no_intercept): selected_loc = np.where(mask_no_intercept)[0]
                 if selected_loc.size == 0 and q2 is not None and q2.size == partition_DataX.shape[1]:
                     q2v=np.asarray(q2,dtype=float);good=np.isfinite(q2v);idx_q=np.where(good&(q2v<Qpoint1))[0];
@@ -279,7 +251,7 @@ def main_hybrid():
                     elif init_loc is not None and len(init_loc)>0:selected_loc=np.asarray(init_loc,dtype=int)[:k]
                     else:selected_loc=np.arange(k,dtype=int)
                 selected_loc, selected_global = np.asarray(selected_loc,dtype=int).ravel(), partition_indices[selected_loc]
-                S_post, S_pip, S_fdr, S_cv = (-float(_fast_cost(_mask_from_loc(selected_loc, DataP))) if selected_loc.size > 0 else float("-inf")), pip_strength(pips, selected_loc), fdr_strength(q2, selected_loc), cv_strength_holdout(partition_DataX, DataY, selected_loc)
+                S_post, S_pip, S_fdr, S_cv = (-float(cost.cost(_mask_from_loc(selected_loc, DataP))) if selected_loc.size > 0 else float("-inf")), pip_strength(pips, selected_loc), fdr_strength(q2, selected_loc), cv_strength_holdout(partition_DataX, DataY, selected_loc)
             elif method in ("CBS", "SSVS"):
                 p_part=partition_DataX.shape[1];pi=min(0.1,max(1e-3,maxvar/max(1,p_part)));phi_val=1.0 if method=="CBS" else 0.0
                 modeler=HybridCBS(X=partition_DataX,y=DataY,phi=phi_val,prior_inclusion_prob=pi,use_bernoulli_prior=True,shrinkage_lambda=0.2)
@@ -453,50 +425,32 @@ def main_hybrid():
         vn = 1.0 / pow(DataP, 0.75) if DataP > 0 else 1.0
         bestx, cor, modsave, fsave, accept_loc, total_loc, bestvalue = np.zeros(DataP,dtype=int), np.zeros(DataP), np.zeros((maxvar+1,DataP),dtype=int), np.full(maxvar+1,1e200), 0.0, 0.0, 1.2e200
         
-        Xg, y, N, Ptot = final_X, DataY, final_X.shape[0], final_X.shape[1]
-        G, g, yty = Xg.T @ Xg, Xg.T @ y, float(y @ y)
-        
-        import cost as _cost_mod
-        _orig_cost_fn = _cost_mod.cost
-        def _fast_cost(mask):
-            m=np.asarray(mask,dtype=int);idx=np.flatnonzero(m);dim=idx.size;
-            if dim==0:return float('inf');
-            lam=float(_cost_mod.lambda_param);a=float(_cost_mod.a);b=float(_cost_mod.b);vn0=float(_cost_mod.vn);
-            Gss=G[np.ix_(idx,idx)];Gss=0.5*(Gss+Gss.T);temp=g[idx];lamA=lam/(N+1.0);lamB=lam;
-            jitter=1e-10;tries=0;
-            while True:
-                A=Gss.copy();B=Gss.copy();d=np.arange(dim);A[d,d]+=lamA+jitter;B[d,d]+=lamB+jitter;
-                try:
-                    LA=np.linalg.cholesky(A);logdet1=2.0*float(np.sum(np.log(np.diag(LA))));z=np.linalg.solve(LA.T,np.linalg.solve(LA,temp));
-                    LB=np.linalg.cholesky(B);logdet2=2.0*float(np.sum(np.log(np.diag(LB))));break;
-                except np.linalg.LinAlgError:
-                    tries+=1;
-                    if tries>6:sA,logdet1=np.linalg.slogdet(A);sB,logdet2=np.linalg.slogdet(B);
-                    if sA<=0 or sB<=0:return float('inf');
-                    z=np.linalg.solve(A,temp);break;
-                    jitter*=10.0;
-            quad=float(temp@z);sigma2=yty-(N/(N+1.0))*quad;
-            if not np.isfinite(sigma2)or sigma2<=0:sigma2=1e-12;
-            nlogp=((N*0.5+a)*np.log(sigma2+2.0*b)+dim*0.5*np.log(1.0+N)+0.5*(logdet1-logdet2));
-            nlogp-=dim*np.log(vn0)+(Ptot-dim)*np.log(1.0-vn0);
-            return float(nlogp);
-        _cost_mod.cost=_fast_cost
-        
-        try:
-            initialize_all_globals()
-            FINAL_PART_ID = 900 + outer
-            with suppress_stdout():
-                samcfunction.samc(FINAL_PART_ID, 1.0, 5)
-                Fdr.FDR(FINAL_PART_ID)
-        finally:
-            _cost_mod.cost = _orig_cost_fn
+        initialize_all_globals()
+        FINAL_PART_ID = 900 + outer
+        with suppress_stdout():
+            samcfunction.samc(FINAL_PART_ID, 1.0, ENERGY_RANGE_STAGE2)
+            Fdr.FDR(FINAL_PART_ID)
 
         Q2_final = np.asarray(Fdr.Q2)[1:] if getattr(Fdr, "Q2", None) is not None else None
         if Q2_final is None:
             print("Stage 2: Q2 calculation failed. Skipping final selection for this turn.")
             continue
         
-        final_mask = Q2_final < Qpoint2
+        # ---- 2단계 최종 선택 규칙 ----
+        # 후보가 10여 개뿐이고 대부분이 참 신호라, 귀무가 다수임을 전제로 하는
+        # FDR 혼합모형(Q2)은 참 변수를 대부분 버린다. 그래서 FDR 대신 아래 규칙을 쓴다.
+        MIP_final = np.asarray(Fdr.datap, dtype=float)[1:]          # 주변 포함확률 (원래 순서)
+        best_final = np.asarray(samcfunction.besty, dtype=int)[1:]  # MAP 모형 (원래 순서)
+
+        # (A) MAP 모형: SAMC가 찾은 사후확률 최대 모형 (논문 3.1절 (c): MAP 모형으로도 선택 가능)
+        final_mask = best_final != 0
+
+        # (B) 포함확률 기준: 주변 포함확률이 0.5를 넘는 변수 (median probability model)
+        # final_mask = MIP_final > 0.5
+
+        # (원래 규칙) FDR 기준
+        # final_mask = Q2_final < Qpoint2
+
         final_indices = [stage2_input_vars[i] for i in np.where(final_mask)[0]]
 
         print(f"--- Stage 2 Complete (turn={outer}): 최종 선택 {len(final_indices)}개 ---")
@@ -507,12 +461,13 @@ def main_hybrid():
 
         out_path = get_result_path(f"turn_{outer}_final_selection.tsv")
         with open(out_path, "w", encoding="utf-8") as f:
-            f.write("global_index\tQ2\n")
+            f.write("global_index\tQ2\tMIP\n")
             for i, gidx in enumerate(stage2_input_vars):
                 is_selected = gidx in final_indices
                 if is_selected:
                     q2 = Q2_final[i] if i < len(Q2_final) else np.nan
-                    f.write(f"{gidx}\t{q2:.6f}\n")
+                    mip = MIP_final[i] if i < len(MIP_final) else np.nan
+                    f.write(f"{gidx}\t{q2:.6f}\t{mip:.6f}\n")
 
     print("\n" + "="*50)
     print("=== FINAL SUMMARY ===")
