@@ -116,6 +116,84 @@ def cpucost(x):
     
     return nlogp - dim * np.log(vn) - (DataP - dim) * np.log(1.0 - vn)
 
-def _not_set_backend(x):
-    raise RuntimeError("cost backend not set.")
-cost = _not_set_backend
+# ---------------------------------------------------------------------------
+# Gram 행렬 캐시를 쓰는 빠른 구현
+#
+# cpucost()와 수식은 같다 (cost.c 의 cost()). 차이는 X'X, X'y, y'y 를 한 번만
+# 계산해 두고 부분행렬만 꺼내 쓴다는 점이다.
+#
+# 캐시는 "지금 모듈에 걸려 있는 DataX / DataY 객체"에 묶인다. 다른 배열이
+# 대입되면 자동으로 다시 계산한다. C 원본에서 cost()는 항상 현재의 전역 DataX를
+# 읽으므로(samc()가 열을 정렬한 뒤에는 정렬된 DataX), 여기서도 캐시가 현재
+# DataX와 어긋나지 않게 하는 것이 핵심이다.
+# 같은 배열을 제자리에서(in place) 고친 경우에는 invalidate_cache()를 불러야 한다.
+# ---------------------------------------------------------------------------
+_cache = {"X": None, "y": None, "G": None, "g": None, "yty": 0.0}
+
+
+def invalidate_cache():
+    """DataX / DataY 를 제자리에서 수정한 뒤 호출한다."""
+    _cache["X"] = None
+    _cache["y"] = None
+
+
+def _gram():
+    if _cache["X"] is not DataX or _cache["y"] is not DataY:
+        X = np.asarray(DataX, dtype=float)
+        y = np.asarray(DataY, dtype=float)
+        _cache["G"] = X.T @ X
+        _cache["g"] = X.T @ y
+        _cache["yty"] = float(y @ y)
+        _cache["X"] = DataX
+        _cache["y"] = DataY
+    return _cache["G"], _cache["g"], _cache["yty"]
+
+
+def fastcost(x):
+    """cpucost()와 같은 값을 돌려주는 빠른 구현 (음의 로그 사후확률)."""
+    idx = np.flatnonzero(np.asarray(x))
+    dim = idx.size
+    if dim == 0:
+        return float('inf')
+
+    G, g, yty = _gram()
+
+    A = G[np.ix_(idx, idx)].copy()
+    B = A.copy()
+    d = np.arange(dim)
+    A[d, d] += lambda_param / (DataNum + 1)
+    B[d, d] += lambda_param
+
+    temp = g[idx]
+    try:
+        temp2 = np.linalg.solve(A, temp)          # IA * X'y
+    except np.linalg.LinAlgError:
+        return float('inf')
+    # C 원본은 LU 분해 대각원소의 log|.| 합을 쓴다 → log|det|
+    logdet1 = np.linalg.slogdet(A)[1]
+    logdet2 = np.linalg.slogdet(B)[1]
+    if not (np.isfinite(logdet1) and np.isfinite(logdet2)):
+        return float('inf')
+
+    sigma2 = yty - (DataNum / (DataNum + 1.0)) * float(temp @ temp2)
+
+    nlogp = ((DataNum * 1.0 / 2 + a) * np.log(sigma2 + 2.0 * b) +
+             dim * 1.0 / 2 * np.log(1.0 + DataNum) +
+             0.5 * (logdet1 - logdet2))
+
+    return float(nlogp - dim * np.log(vn) - (DataP - dim) * np.log(1.0 - vn))
+
+
+# 기본 구현. metmove2 / metropini2 / samcfunction 은 cost.cost(...) 를 부른다.
+cost = fastcost
+
+
+def set_backend(name):
+    """'fast' (기본, Gram 캐시) 또는 'python' (cost.c 를 그대로 옮긴 cpucost)."""
+    global cost
+    if name in ("python", "cpu", "reference"):
+        cost = cpucost
+    elif name == "fast":
+        cost = fastcost
+    else:
+        raise ValueError(f"unknown cost backend: {name}")

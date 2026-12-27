@@ -243,11 +243,10 @@ def metmove(x, fvalue, hist, delta, wei, dim):
     wei = hist[k1, 1]
     
     # SAMC log-weight updating
-    for i in range(sze + 1):
-        if i == k1:
-            hist[i, 1] += delta * (1.0 - refden[i])
-        else:
-            hist[i, 1] += delta * (0.0 - refden[i])
+    # (C의 for 루프와 같은 계산을 배열 연산으로: i==k1 이면 +delta*(1-refden), 아니면 -delta*refden)
+    upd = delta * (0.0 - refden[:sze + 1])
+    upd[k1] = delta * (1.0 - refden[k1])
+    hist[:sze + 1, 1] += upd
     
     # Update best solution if improved
     if accept:
